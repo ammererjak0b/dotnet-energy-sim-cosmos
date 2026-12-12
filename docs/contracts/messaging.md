@@ -60,4 +60,6 @@
 - Gerät weg: einmal `Bad` je Ausfall, danach erst wieder bei Erfolg
 - Broker weg: Stände verworfen und gezählt, nach Reconnect der aktuelle Stand
 
+Related: [[rabbitmq|Broker setup]], [[contracts/modbus-registers|Modbus registers]], [[technical-documentation/lb05-preparation|LB05 preparation]], [[index|Home]]
+
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Nachrichtenvertrag LB03)

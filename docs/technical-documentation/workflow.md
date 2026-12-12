@@ -28,3 +28,5 @@
 | `check-srs-vs-code` | report requirement statuses without proof, no changes without confirmation |
 | `i-have-adhd` | output style (external skill, only on request) |
 | `update-development-journal` | write the next journal entry from git changes |
+
+Related: [[todo|To-do]], [[technical-documentation/index|Technical documentation]], [[index|Home]]

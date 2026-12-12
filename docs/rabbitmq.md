@@ -20,4 +20,6 @@ docker compose down      # Container weg, Volume bleibt (-v löscht es)
 ```
 Check: UI-Login mit den Werten aus `.env`, Exchange `energysim.telemetry` erscheint sobald Gateway oder Viewer laufen.
 
+Related: [[contracts/messaging|Messaging]], [[user-documentation/docker|Docker]], [[index|Home]]
+
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (RabbitMQ Docker)

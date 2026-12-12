@@ -24,3 +24,5 @@ Not covered: Windows itself (path separators are forward slashes in the script a
 
 ## Portainer
 `docker compose up -d portainer`: container healthy, `https://127.0.0.1:9443` answers HTTP 200. Admin password creation and the container list in the browser were not clicked through by the agent.
+
+Related: [[evidence/lb04/README|LB04 evidence]], [[user-documentation/operation|Operation]], [[index|Home]]

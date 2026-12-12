@@ -48,4 +48,6 @@ Alle Samples: [diag-pv-1.log](logs/diag-pv-1.log), [diag-battery-1.log](logs/dia
 - Läuft ein fremder Master auf 1502, melden sich die Geräte dort an: Master-Port per `MASTER_PORT` setzen
 - Clock-Endpoint-Register 18..27 wurden in diesem Lauf nicht direkt gelesen, nur Master-Skew und Header
 
+Related: [[evidence/lb04/README|LB04 evidence]], [[technical-documentation/test-and-evidence|Test and evidence]], [[index|Home]]
+
 AI-USAGE: Claude Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Tabellen, Auswertung der Logs)

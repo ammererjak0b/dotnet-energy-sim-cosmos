@@ -23,6 +23,10 @@ dotnet build EnergySim.sln
 dotnet test EnergySim.sln
 ```
 
+## Debug in VS Code
+Microsoft VS Code (`code`, the C# debugger does not run in VSCodium), extensions C# and C# Dev Kit, repo root opened.
+Run and Debug (Ctrl+Shift+D) -> `Simulation (master, weather, 4 devices)` -> F5, then `P` in the `Master` terminal. Single programs have own entries. `Simulation + Gateway + Viewer` also needs Docker and `.env`. Config: `.vscode/`, the wait for the weather service uses bash (Linux).
+
 ## Quick start: everything in own windows
 ```bash
 cp .env.example .env                       # once, set RABBITMQ_PASSWORD

@@ -105,3 +105,5 @@ dotnet run --project src/EnergySim.Viewer -- --Rabbit:Routing telemetry.pv.*
 | `Bad` | device not reachable or read error, no values, reason in `error` |
 
 Warn flags: `NoMasterSync`, `WeatherStale`, `InvalidWrite`.
+
+Related: [[user-documentation/index|User documentation]], [[user-documentation/docker|Docker]], [[user-documentation/troubleshooting|Troubleshooting]], [[index|Home]]

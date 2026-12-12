@@ -50,3 +50,5 @@ Virtual time shows minutes only, 2 steps = 24 s virtual are not visible there. T
 - First attempt `docker attach` through a pipe in one command line hung, solved with `timeout -s KILL`, documented in `docker.md`
 - Wind was `Standby` with 0 W at the first start time (wind 1.3 m/s below cut-in), start time changed to 2026-10-23 13:00Z
 - Not checked: Windows/macOS Docker Desktop, a second wind container (only the host:port key is unit tested), native devices next to a containerized master (cannot work by design, see `docker.md`)
+
+Related: [[evidence/lb04/README|LB04 evidence]], [[user-documentation/docker|Docker]], [[index|Home]]

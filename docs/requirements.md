@@ -238,3 +238,33 @@ Form: screenshots or short console logs in the repo, linked from the central REA
 - LB03 acceptance criteria are now verified by the shared run ([[evidence/lb04/e2e-native]]). Screenshots were not made, console logs are the evidence
 - Optional: time and weather over RabbitMQ
 - Optional LB04: more domain tests, more integration tests, coverage analysis, more containers, improved skills
+
+## LB05: store and query telemetry (InfluxDB)
+Task text: LB05 "Telemetrie als Zeitreihe speichern und abfragen". Deadline in Moodle, tag `lb05-2026`. State and design facts: [[technical-documentation/lb05-preparation]].
+Optional: broker connection and history of TimeSim or WeatherSim. Out of scope: REST/Swagger, remote control, Grafana.
+
+| ID | Requirement | Status |
+|---|---|---|
+| INF-1 | InfluxDB 2.x runs through Docker Compose with a persistent volume | implemented (service in `compose.yaml`, start checked 2026-12-12) |
+| INF-2 | Course demo run with an own API token, write and query (Flux, InfluxQL) understood | open |
+| INF-3 | Stored data selected and justified by concrete history questions | open |
+| INF-4 | Data models discussed with an AI assistant before implementing, chosen variant and reason in the interface documentation | open |
+| INF-5 | Mapping documented: bucket, measurements, tags, fields, data types, units, timestamps, retention, reason for tags vs fields | open |
+| INF-6 | Schema covers at least `DeviceId`, selected values with units, simulation time, sequence number, quality | open |
+| INF-7 | Point timestamp = published simulation time, UTC format and write precision documented | open |
+| INF-8 | Documented: what happens on redelivery of a message, how query range and retention fit the virtual time | open |
+| INF-9 | Repeated runs: decided before implementing whether earlier runs are kept, evaluation stays unambiguous | open |
+| INF-10 | Persistence app (.NET 10) stores the telemetry of all mandatory simulators (PV, battery, charger, wind) | open |
+| INF-11 | Viewer keeps receiving independently of the persistence app | open |
+| INF-12 | App starts on its own, start order, broker and database config, clean shutdown documented | open |
+| INF-13 | Invalid messages and failed database writes are detected and reported | open |
+| INF-14 | Ack only after a successful write (if the receive model supports it), repeat and loss behaviour described | open |
+| INF-15 | Evidence: query shows data from every mandatory simulator | open |
+| INF-16 | Evidence: one real RabbitMQ message traced to the stored point (device id, value, unit, simulation time), query and proof in the repo | open |
+| INF-17 | Evidence: same point after restart of the database container with the same volume | open |
+| INF-18 | Evidence: one failure case, observed behaviour and limits documented, existing tests still run | open |
+| INF-19 | Submission: clone URL, annotated tag `lb05-2026`, full commit hash, read access for the teacher | open |
+| INF-20 | Repo holds solution, compose, example config, updated SRS and interface docs, start and query guides, evidence, linked from the central README, each person's part visible | open |
+| INF-21 | Personal journals with `Done`, `KI`, `Artefact`, including what was accepted, changed or rejected and how it was checked | open |
+
+Grading: data path (all devices reach InfluxDB, viewer still usable), time series model (justified, units, simulation time, repeats explained), reproducibility (setup, config, query, volume), quality (failure behaviour, tests, end-to-end proof, every member can explain).
