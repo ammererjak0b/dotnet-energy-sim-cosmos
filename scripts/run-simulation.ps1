@@ -115,7 +115,7 @@ if (-not (Test-Path .env)) {
 $ports = @(1502, 1511, 1512, 1513, 1514, 1521, 1601, 1602, 1603, 1604, 1611, 5200, 5672)
 if ($Mode -eq 'docker') { $ports = @(1502, 1514, 5200, 5672, 9443) } # container ports on this machine
 $busy = @($ports | Where-Object { Test-PortBusy $_ })
-if ((docker inspect -f '{{.State.Running}}' energysim-rabbitmq 2>$null) -eq 'true') {
+if ((docker ps --filter 'name=^/energysim-rabbitmq$' --filter 'status=running' --format '{{.Names}}') -eq 'energysim-rabbitmq') {
     $busy = @($busy | Where-Object { $_ -ne 5672 }) # our broker already runs: fine
 }
 if ((docker inspect -f '{{.State.Running}}' influxdb 2>$null) -ne 'true') {
