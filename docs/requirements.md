@@ -247,24 +247,24 @@ Optional: broker connection and history of TimeSim or WeatherSim. Out of scope: 
 |---|---|---|
 | INF-1 | InfluxDB 2.x runs through Docker Compose with a persistent volume | implemented (service in `compose.yaml`, API token from `.env`, healthcheck, started by `run-simulation.sh`, checked 2026-12-12; `.ps1` not run) |
 | INF-2 | Course demo run with an own API token, write and query (Flux, InfluxQL) understood | open |
-| INF-3 | Stored data selected and justified by concrete history questions | decided by the team ([[technical-documentation/lb05-discussion]]), not implemented |
+| INF-3 | Stored data selected and justified by concrete history questions | done ([[technical-documentation/lb05-discussion]], [[contracts/influxdb]]) |
 | INF-4 | Data models discussed with an AI assistant before implementing, chosen variant and reason in the interface documentation | done ([[contracts/influxdb]]) |
-| INF-5 | Mapping documented: bucket, measurements, tags, fields, data types, units, timestamps, retention, reason for tags vs fields | partly documented ([[contracts/influxdb]]), types, precision, retention open |
-| INF-6 | Schema covers at least `DeviceId`, selected values with units, simulation time, sequence number, quality | open |
-| INF-7 | Point timestamp = published simulation time, UTC format and write precision documented | open |
-| INF-8 | Documented: what happens on redelivery of a message, how query range and retention fit the virtual time | partly decided: redelivery ([[contracts/influxdb]]), query range and retention open |
-| INF-9 | Repeated runs: decided before implementing whether earlier runs are kept, evaluation stays unambiguous | decided ([[contracts/influxdb]]), not implemented |
+| INF-5 | Mapping documented: bucket, measurements, tags, fields, data types, units, timestamps, retention, reason for tags vs fields | done ([[contracts/influxdb]]) |
+| INF-6 | Schema covers at least `DeviceId`, selected values with units, simulation time, sequence number, quality | verified ([[evidence/lb05/step3]]) |
+| INF-7 | Point timestamp = published simulation time, UTC format and write precision documented | verified ([[contracts/influxdb]], [[evidence/lb05/step3]]) |
+| INF-8 | Documented: what happens on redelivery of a message, how query range and retention fit the virtual time | documented ([[contracts/influxdb]]) |
+| INF-9 | Repeated runs: decided before implementing whether earlier runs are kept, evaluation stays unambiguous | verified ([[evidence/lb05/step1-2]]) |
 | INF-10 | Persistence app (.NET 10) stores the telemetry of all mandatory simulators (PV, battery, charger, wind) | implemented (`EnergySim.Persistence`), normal path checked ([[evidence/lb05/step3]]), failure cases open |
-| INF-11 | Viewer keeps receiving independently of the persistence app | open |
-| INF-12 | App starts on its own, start order, broker and database config, clean shutdown documented | open |
-| INF-13 | Invalid messages and failed database writes are detected and reported | implemented (`EnergySim.Persistence`), normal path checked ([[evidence/lb05/step3]]), failure cases open |
-| INF-14 | Ack only after a successful write (if the receive model supports it), repeat and loss behaviour described | implemented (`EnergySim.Persistence`), normal path checked ([[evidence/lb05/step3]]), failure cases open |
+| INF-11 | Viewer keeps receiving independently of the persistence app | implemented (own queue per app), no separate proof |
+| INF-12 | App starts on its own, start order, broker and database config, clean shutdown documented | done ([[user-documentation/history]]) |
+| INF-13 | Invalid messages and failed database writes are detected and reported | implemented, unit tests and database outage checked, invalid message not tried live |
+| INF-14 | Ack only after a successful write (if the receive model supports it), repeat and loss behaviour described | implemented, database outage checked, app-stopped case not proven |
 | INF-15 | Evidence: query shows data from every mandatory simulator | verified ([[evidence/lb05/step3]]) |
 | INF-16 | Evidence: one real RabbitMQ message traced to the stored point (device id, value, unit, simulation time), query and proof in the repo | verified ([[evidence/lb05/step3]]) |
 | INF-17 | Evidence: same point after restart of the database container with the same volume | verified ([[evidence/lb05/step3]]) |
 | INF-18 | Evidence: one failure case, observed behaviour and limits documented, existing tests still run | verified ([[evidence/lb05/step3]]) |
-| INF-19 | Submission: clone URL, annotated tag `lb05-2026`, full commit hash, read access for the teacher | open |
-| INF-20 | Repo holds solution, compose, example config, updated SRS and interface docs, start and query guides, evidence, linked from the central README, each person's part visible | open |
+| INF-19 | Submission: clone URL, annotated tag `lb05-2026`, full commit hash, read access for the teacher | tag `lb05-2026` set, teacher access and hash in the submission open |
+| INF-20 | Repo holds solution, compose, example config, updated SRS and interface docs, start and query guides, evidence, linked from the central README, each person's part visible | docs, guides and evidence linked from the README, per-person part open |
 | INF-21 | Personal journals with `Done`, `KI`, `Artefact`, including what was accepted, changed or rejected and how it was checked | open |
 
 Grading: data path (all devices reach InfluxDB, viewer still usable), time series model (justified, units, simulation time, repeats explained), reproducibility (setup, config, query, volume), quality (failure behaviour, tests, end-to-end proof, every member can explain).

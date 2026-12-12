@@ -33,6 +33,15 @@ from(bucket: "sensordata")
 | RabbitMQ restarted | waiting values are lost |
 | Broken or `Bad` message | not in the history, visible in the app log |
 
+## Start and stop
+| | |
+|---|---|
+| Everything | `scripts/run-simulation.sh` (Windows: `.ps1`), stop with `stop` |
+| App alone | `docker compose up -d --wait rabbitmq influxdb`, `set -a; source .env; set +a`, `dotnet run --project src/EnergySim.Persistence` |
+| Order | database and broker, then the app **before** the gateway: the app creates its queue at the first start, earlier messages are not kept |
+| Settings | `src/EnergySim.Persistence/appsettings.json` (`Influx:*`, `Rabbit:*`), secrets from `.env` |
+| Stop | Ctrl+C or `quit`, exit code 0, unsaved messages stay in the queue |
+
 ## Times
 All times in the history are simulation time. The real date is only part of the run id.
 
