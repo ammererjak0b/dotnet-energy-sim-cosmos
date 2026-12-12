@@ -12,6 +12,7 @@
 - Naming, no inline ifs, no syntactic sugar, keyword comments, one class per file
 - LB02 basis: TDD (red, green, refactor). Integration, LB03 and LB04: no test-first, tests written after the code
 - Definition of done: 0 warnings, all tests pass, touched README up to date
+- After every big change `scripts/run-simulation.sh` / `.ps1` must run. New programs go into these scripts, no new start scripts (`AGENTS.md` section "Run-Skript")
 - Repo hygiene: no scratch files, no `_v2`/`_final`, no secrets, generated files ignored
 - `legacy/` never changed
 - Git: branch per ticket, small commits, PR into `main` after build, tests and diff are checked, never overwrite or discard unfinished work of others. Full list in `AGENTS.md` section "Git im Team"

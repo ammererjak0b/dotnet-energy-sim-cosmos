@@ -116,6 +116,7 @@ double energyKwh = powerKw * step.TotalHours; // kW * h
 - No forbidden syntax from the table above
 - Names follow the table, comments are keyword style
 - README of the touched project is up to date
+- After every big change: `scripts/run-simulation.sh` (Windows: `.ps1`) runs and starts the whole system, see "Run-Skript"
 
 ## Projekt: EnergySim
 
@@ -161,6 +162,12 @@ scripts/run-simulation.sh [native|pv2|docker|stop]          # Linux: Gesamtlauf 
 scripts/proof-run.sh <logdir>                               # Linux: Laufnachweis, headless, schreibt Logs (Windows: scripts\proof-run.ps1)
 ```
 Startreihenfolge und Optionen: `README.md`, `docs/user-documentation/`.
+
+### Run-Skript
+`scripts/run-simulation.sh` / `.ps1` ist das Skript, mit dem das Team das System startet und testet.
+- Nach jeder größeren Änderung ausführen und prüfen: alle Programme starten, keine Fehler in den Panes
+- Neues Programm, neuer Dienst, Port oder Container: in diese beiden Skripte einbauen, keine neuen Start-Skripte anlegen
+- `.sh` und `.ps1` zusammen ändern. Nur auf einem System geprüft: im PR angeben, welches fehlt
 
 ### Git im Team
 Grundlage ist der Leitfaden "Git-Workflow im Team: Schritt-für-Schritt-Anleitung" (Moodle). Bei Abweichung gilt der Leitfaden, diese Liste ist die Kurzfassung für Agenten und Team.
