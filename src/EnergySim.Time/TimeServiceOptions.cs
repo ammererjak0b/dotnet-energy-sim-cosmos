@@ -20,9 +20,12 @@ public sealed class TimeServiceOptions
     public double InitialSpeed { get; set; } = 60;
     public bool AutoStart { get; set; } // true: clock starts right after the service is up (unattended container run)
     public bool Headless { get; set; } // no terminal, plain log lines and stdin commands
+    public string RunName { get; set; } = RunInfo.DEFAULT_NAME; // part of the run id
 
     public void validate()
     {
+        RunInfo.validateName(RunName);
+
         if (Port < PortRules.MIN_PORT || Port > PortRules.MAX_PORT)
         {
             throw new ArgumentOutOfRangeException(nameof(Port), Port, "Port must be " + PortRules.MIN_PORT + " to " + PortRules.MAX_PORT + ".");

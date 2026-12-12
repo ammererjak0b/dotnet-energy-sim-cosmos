@@ -187,6 +187,10 @@ public static class TimeServiceRunner
             {
                 options.HeartbeatExpirySeconds = parseInteger(key, value);
             }
+            else if (key == "--run-name")
+            {
+                options.RunName = value;
+            }
             else if (key == "--start")
             {
                 options.InitialTimeUtc = value;

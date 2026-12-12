@@ -11,6 +11,10 @@ public sealed class TelemetryMessage
 
     public string DeviceType { get; set; } = string.Empty;
 
+    public string RunId { get; set; } = string.Empty; // from the master, empty while it never answered
+
+    public string RunName { get; set; } = string.Empty;
+
     public DateTime? SimTimeUtc { get; set; } // virtual time of the state, from the register, null when quality is Bad
 
     public DateTime PolledAtUtc { get; set; } // real time of the poll, never mixed with SimTimeUtc

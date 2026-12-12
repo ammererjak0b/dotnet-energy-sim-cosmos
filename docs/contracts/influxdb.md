@@ -50,7 +50,6 @@ Limits:
 
 ## Open (step 5)
 - Bucket and retention (today: `sensordata`, infinite), write precision, data types
-- How the master offers the run id
 
 Related: [[technical-documentation/lb05-preparation|LB05 preparation]], [[index|Home]]
 

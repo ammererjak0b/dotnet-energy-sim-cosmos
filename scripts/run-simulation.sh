@@ -5,6 +5,7 @@
 #   scripts/run-simulation.sh docker       Docker: master, weather, wind-1, RabbitMQ, Portainer as containers,
 #                                          gateway, viewer, diagnostic as dotnet processes
 #   scripts/run-simulation.sh stop         stop all EnergySim programs and the containers
+# own run name (native): RUN_NAME=demo1 scripts/run-simulation.sh
 # needs: dotnet 10 SDK, docker + compose, .env (cp .env.example .env), tmux, one terminal: kitty, alacritty, ghostty, konsole or xterm
 # tabs: control, devices, telemetry. switch: click the tab name. closing the window keeps everything running (tmux attach -t energysim)
 # master window (native): P start/pause/resume, S step (paused), V speed, R restart, Q quit
@@ -144,7 +145,7 @@ if [ "$mode" = "docker" ]; then
 fi
 
 docker compose up -d --wait rabbitmq influxdb || exit 1 # broker and database, the simulators run native
-openPane control master "dotnet $masterDll --start $startTime --speed 60"
+openPane control master "dotnet $masterDll --start $startTime --speed 60 --run-name ${RUN_NAME:-run}"
 waitForPort 1502 15 || exit 1
 openPane control weather "dotnet $weatherDll"
 waitForPort 5200 15 || exit 1

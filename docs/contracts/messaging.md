@@ -17,6 +17,8 @@
   "schemaVersion": 1,
   "deviceId": "pv-1",
   "deviceType": "Pv",
+  "runId": "demo1-20261212-140500",
+  "runName": "demo1",
   "simTimeUtc": "2026-06-21T06:30:00Z",
   "polledAtUtc": "2026-11-12T10:15:03.412Z",
   "sequence": 1842,
@@ -41,6 +43,7 @@
 | `deviceId` | Id aus der Gateway-Konfiguration, eindeutig |
 | `simTimeUtc` | virtuelle Zeit des Gerätestands (Register), UTC, `null` bei `Bad` |
 | `polledAtUtc` | echte Uhrzeit der Abfrage, nie mit `simTimeUtc` mischen |
+| `runId`, `runName` | Lauf, vom Master gelesen ([[contracts/time]]), leer solange der Master nie geantwortet hat. Master weg: letzter Wert bleibt |
 | `sequence` | Zähler neuer Gerätestände, +1 je Stand, steht bei Pause, wrap bei u32 |
 | `generation` | Register `Generation`, ändert sich bei Neustart/Reset des Geräts |
 | `state`, `faultCode` | Gerätezustand aus Header, Fault ist Messdaten, keine Qualität |

@@ -64,6 +64,8 @@ public sealed class ClockServiceHost : IDisposable
             _server.setInputRegister(ClockServiceInfoCodec.REGISTER_ADDRESS + index, serviceRegisters[index]);
         }
 
+        startNewRun(); // before the server answers
+
         _server.start();
         _started = true;
         if (_options.Host != "127.0.0.1" && _options.Host != "localhost")
@@ -301,6 +303,11 @@ public sealed class ClockServiceHost : IDisposable
     {
         await foreach (ClockTransition transition in _authority.Changes.ReadAllAsync(cancellationToken))
         {
+            if (transition.Kind == ClockMessageKind.Restart)
+            {
+                startNewRun();
+            }
+
             List<ClockParticipant> participants = getParticipants();
             foreach (ClockParticipant participant in participants)
             {
@@ -319,6 +326,19 @@ public sealed class ClockServiceHost : IDisposable
                 }
             }
         }
+    }
+
+    /// <summary>New run id at master start and at every restart, readable for the gateway.</summary>
+    private void startNewRun()
+    {
+        RunInfo run = RunInfo.create(_options.RunName, _timeProvider.GetUtcNow());
+        int[] registers = RunInfoCodec.encode(run);
+        for (int index = 0; index < registers.Length; index++)
+        {
+            _server.setInputRegister(RunInfoCodec.REGISTER_ADDRESS + index, registers[index]);
+        }
+
+        report("Run " + run.Id + " started.");
     }
 
     private async Task sendHeartbeatsAsync(CancellationToken cancellationToken)

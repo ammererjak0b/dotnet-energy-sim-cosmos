@@ -29,6 +29,8 @@ $gatewayDll = "src/EnergySim.Gateway/bin/$config/EnergySim.Gateway.dll"
 $viewerDll = "src/EnergySim.Viewer/bin/$config/EnergySim.Viewer.dll"
 $startTime = '2026-06-21T04:00:00Z' # native master start (virtual UTC), the Docker master start is in compose.yaml
 if ($env:START_TIME) { $startTime = $env:START_TIME }
+$runName = 'run' # own run name (native): $env:RUN_NAME = 'demo1'
+if ($env:RUN_NAME) { $runName = $env:RUN_NAME }
 
 function Test-PortBusy([int]$port) {
     $client = New-Object System.Net.Sockets.TcpClient
@@ -142,7 +144,7 @@ if ($Mode -eq 'docker') {
 }
 
 Invoke-Native 'docker compose up -d --wait rabbitmq influxdb' # broker and database, the simulators run native
-Open-Pane 'control' 'master' "dotnet $masterDll --start $startTime --speed 60"
+Open-Pane 'control' 'master' "dotnet $masterDll --start $startTime --speed 60 --run-name $runName"
 Wait-Port 1502 15
 Open-Pane 'control' 'weather' "dotnet $weatherDll"
 Wait-Port 5200 15
