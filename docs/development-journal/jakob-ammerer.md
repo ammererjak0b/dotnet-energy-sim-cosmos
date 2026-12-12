@@ -91,5 +91,16 @@ this is a test example, where two pv sims run with the same wheater sim instance
 - **KI:** Claude Sonnet 5.5: helped with merging commands on git and implementing the changes to the other simulators
 
 # 18/11/26
-- **Done** Overworked Documentation Structure of the application. 
+- **Done** Overworked Documentation Structure of the application. (implemented the obsidian_vault structure I took from work.)
 - **KI** used to setup the techical structure of the documentation and the style.
+
+#01/12/26
+- **Done** Outside of the project itselft I tried to run some local models, which I wanna use here to try out how efficient they are. (QWEN 3.8 27B and GPT-OSS-ablit-64k). This is just for testing purposes and to try out
+
+#04/12/26
+- **Done** Setting up OpenWhisper on my machines to for SSpeech to Text
+
+#12/12/26 
+- **Done** Prepared everything for our Coding Session on this day where we implement Task5 togehter in a call.
+
+
