@@ -105,6 +105,24 @@ Auto mode: the wind simulator needs no input, power follows the weather (wind sp
 
 Second wind simulator: copy the `wind-1` service block as `wind-2`, change `--id wind-2`, container name and the published host port (`127.0.0.1:1524:1514`). Clock port and Modbus port inside the container stay the same, the master tells the devices apart by host and port. Service name and id stay equal. For the gateway add `{ "Id": "wind-2", "Type": "Wind", "Host": "127.0.0.1", "Port": 1524 }` to its `Devices` (not tested in WP4).
 
+## InfluxDB (LB05 preparation)
+No program of this project writes to it yet.
+
+1. `.env` needs `INFLUXDB_USER` and `INFLUXDB_PASSWORD` (see `.env.example`, password at least 8 characters)
+2. Start and check:
+   ```bash
+   docker compose up -d --wait influxdb
+   curl http://127.0.0.1:8086/health                  # "status":"pass"
+   docker exec influxdb influx bucket list --org dotnet   # sensordata
+   ```
+3. Web UI `http://localhost:8086`, login from `.env`
+4. API token: Load Data -> API Tokens -> Generate API Token -> All Access. Keep it in `.env` or another ignored file, never in a committed file
+5. Stop: `docker compose stop influxdb`
+
+User, password, org and bucket are set only on the first start of an empty volume. Later changes in `.env` have no effect. `docker compose down -v` deletes all volumes (InfluxDB, RabbitMQ, Portainer).
+
+The course demo (`InfluxDB_Demo`) stays outside the repo: put the token into its `appsettings.json` (org `dotnet`, bucket `sensordata`), then `dotnet run`.
+
 ## Network and trust
 - No authentication on the Modbus clock endpoints and on the master registration. With `--host 0.0.0.0` / `--clock-host 0.0.0.0` anybody who can reach the port can write clock definitions or register a device. The master logs a warning line when it listens on a non-loopback address. Use it on a private Docker network only
 - With `--dial-device-id` the master connects to the host name a registering device announces, so any container on the same network can make it open a connection to a name of its choice. Fine for a team demo network, not for an open network

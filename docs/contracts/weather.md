@@ -54,3 +54,5 @@ JSON `WeatherDto`, Zeiten UTC
 | Lizenz | CC BY 4.0, Quellenangabe: Open-Meteo.com |
 
 Details: `src/EnergySim.Weather/README.md`
+
+Related: [[evidence/wind-weather-contract|Wind weather evidence]], [[contracts/time|Time]], [[technical-documentation/architecture|Architecture]], [[index|Home]]

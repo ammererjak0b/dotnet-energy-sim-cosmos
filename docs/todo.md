@@ -1,4 +1,23 @@
-# To-do LB04
+# To-do
+
+## LB05 (InfluxDB), not started
+Start here: [[technical-documentation/lb05-preparation]]. Requirements: [[requirements]] (LB05). The split below is a proposal, owners are open.
+
+| WP | Ticket | Owner | Requirements |
+|---|---|---|---|
+| LB05-1 | Each person: run the course demo with an own token | all | INF-2 |
+| LB05-2 | Data selection and schema, new contract `docs/contracts/influxdb.md` (before any code) | open | INF-3 to INF-9 |
+| LB05-3 | Persistence app: consumer with ack, InfluxDB writer, error handling | open | INF-10 to INF-14 |
+| LB05-4 | Config and token, compose healthcheck, run and proof scripts | open | INF-1, INF-12 |
+| LB05-5 | Tests | open | INF-18 |
+| LB05-6 | Evidence runs | open | INF-15 to INF-18 |
+| LB05-7 | READMEs, user docs, journals, submission | all | INF-19 to INF-21 |
+
+Open decisions: list in [[technical-documentation/lb05-preparation]].
+
+---
+
+# LB04
 
 Single work plan for the team and the teacher. One ticket = one work package (WP), one task branch, one PR into `main`.
 Requirements behind each WP: [[requirements]]. Decisions: [[technical-documentation/decisions]].

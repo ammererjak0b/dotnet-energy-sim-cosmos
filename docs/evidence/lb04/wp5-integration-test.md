@@ -21,3 +21,5 @@ Total tests: 4, Passed: 4
 ## Limits
 - Only the device Modbus server is tested over a real socket (PV profile). Other device profiles, clock endpoints, gateway, RabbitMQ are checked manually.
 - Free-port search has a tiny race (port free at the check, taken at the start).
+
+Related: [[evidence/lb04/README|LB04 evidence]], [[evidence/lb04/tests|Tests]], [[index|Home]]

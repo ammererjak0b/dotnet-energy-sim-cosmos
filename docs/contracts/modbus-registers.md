@@ -58,3 +58,5 @@ A device reports its values in `ISimulatedDevice.SpecificValues` in exactly this
 - Connection refused or timeout: name host, port, and which device probably is not running.
 - Value outside range: rejected by the client before sending, otherwise warn flag b2 after the write.
 - Unknown device type or map version: stop with a clear message.
+
+Related: [[contracts/messaging|Messaging]], [[contracts/time|Time]], [[technical-documentation/architecture|Architecture]], [[index|Home]]

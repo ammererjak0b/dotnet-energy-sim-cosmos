@@ -28,3 +28,15 @@
 | `check-srs-vs-code` | report requirement statuses without proof, no changes without confirmation |
 | `i-have-adhd` | output style (external skill, only on request) |
 | `update-development-journal` | write the next journal entry from git changes |
+
+## Local model (gpt-oss)
+Jakob's machine only. `gpt-oss:20b` through Ollama (`http://127.0.0.1:11434`), for minor coding tasks.
+- The coding agent sends the task with the needed context, checks the answer (style, build, tests) and applies it. The local model has no access to the repo
+- Ran with 4096 tokens context: small, self-contained tasks only
+- Every task whose result goes into the repo gets one line below, also if it was changed or rejected
+
+| Date | Task | Files | Result |
+|---|---|---|---|
+| 2026-12-12 | Connection test: SoC range check method | none | correct, not used in the repo |
+
+Related: [[todo|To-do]], [[technical-documentation/index|Technical documentation]], [[index|Home]]

@@ -69,3 +69,5 @@ Beim Zusammenführen müssen Wind in der dynamischen Geräteliste und Wetter-URL
 im Hilfetext sowie beide Solution-Projekte erhalten bleiben. Auf dem aktuellen
 `jonas` ist `--weather-url` noch nicht implementiert; deshalb wurde kein scheinbar
 bereits funktionierendes HTTP-Startprofil ergänzt.
+
+Related: [[contracts/weather|Weather contract]], [[evidence/README|Evidence]], [[index|Home]]
