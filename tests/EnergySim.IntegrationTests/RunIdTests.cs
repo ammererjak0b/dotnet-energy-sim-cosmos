@@ -32,20 +32,18 @@ public sealed class RunIdTests
         using ClockServiceHost host = new ClockServiceHost(authority, clock, options);
         using CancellationTokenSource stop = new CancellationTokenSource(TimeSpan.FromSeconds(TIMEOUT_SECONDS));
         Task running = host.runAsync(stop.Token);
-        using ClockModbusClient client = new ClockModbusClient("127.0.0.1", options.Port, 1);
-        client.connect();
-        string firstId = readRunId(client);
+        string firstId = await readRunIdAsync(options.Port, stop.Token);
 
         // Act
         clock.Now = clock.Now.AddMinutes(1);
         authority.execute(ClockAction.Restart, 60, clock.Now);
-        while (readRunId(client) == firstId)
+        string secondId = firstId;
+        while (secondId == firstId)
         {
             await Task.Delay(20, stop.Token); // the timeout fails the test
+            secondId = await readRunIdAsync(options.Port, stop.Token);
         }
 
-        string secondId = readRunId(client);
-        client.Disconnect();
         stop.Cancel();
         await Task.WhenAny(running);
 
@@ -54,9 +52,22 @@ public sealed class RunIdTests
         Assert.Equal("demo1-20261212-140600", secondId);
     }
 
-    private static string readRunId(ClockModbusClient client)
+    /// <summary>Retries until the service answers, like the gateway does. A slow machine needs more than one attempt.</summary>
+    private static async Task<string> readRunIdAsync(int port, CancellationToken cancellationToken)
     {
-        return RunInfoCodec.decode(client.readInputRegisters(RunInfoCodec.REGISTER_ADDRESS, RunInfoCodec.REGISTER_COUNT)).Id;
+        while (true)
+        {
+            try
+            {
+                using ClockModbusClient client = new ClockModbusClient("127.0.0.1", port, 1);
+                client.connect();
+                return RunInfoCodec.decode(client.readInputRegisters(RunInfoCodec.REGISTER_ADDRESS, RunInfoCodec.REGISTER_COUNT)).Id;
+            }
+            catch (Exception) when (!cancellationToken.IsCancellationRequested) // EasyModbus throws many types
+            {
+                await Task.Delay(100, cancellationToken);
+            }
+        }
     }
 
     private static int findFreePort()
