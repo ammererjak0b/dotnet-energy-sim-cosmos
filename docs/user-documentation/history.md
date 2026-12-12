@@ -1,6 +1,13 @@
 # Device history (InfluxDB)
 
-**Planned for LB05, not usable yet.**
+**Built, normal operation checked, failure cases open.** `scripts/run-simulation.sh` starts the persistence app (pane `persistence`).
+
+Look at the data: `http://localhost:8086` -> Data Explorer -> Script Editor. The time range is **simulation time**:
+```flux
+from(bucket: "sensordata")
+  |> range(start: 2026-06-21T00:00:00Z, stop: 2026-07-30T00:00:00Z)
+  |> filter(fn: (r) => r._measurement == "battery" and r._field == "stateOfChargePercent")
+```
 
 ## What you will be able to ask
 | Question | Looks at |

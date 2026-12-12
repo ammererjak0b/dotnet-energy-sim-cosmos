@@ -42,6 +42,7 @@
 - [[evidence/lb04/wp5-integration-test|Integration test]]
 - [[evidence/lb04/wp6-consolidation|Consolidation]]
 - [[evidence/lb05/step1-2|LB05 step 1 and 2]]
+- [[evidence/lb05/step3|LB05 step 3]]
 
 ## Journals
 - [[development-journal/team|Team]]

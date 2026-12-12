@@ -20,13 +20,14 @@ $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
 $config = 'Debug/net10.0' # build configuration
-$programPattern = 'EnergySim\.(Cli|Time\.Cli|WeatherService|Diagnostic|Gateway|Viewer)\.dll'
+$programPattern = 'EnergySim\.(Cli|Time\.Cli|WeatherService|Diagnostic|Gateway|Viewer|Persistence)\.dll'
 $masterDll = "src/EnergySim.Time.Cli/bin/$config/EnergySim.Time.Cli.dll"
 $weatherDll = "src/EnergySim.WeatherService/bin/$config/EnergySim.WeatherService.dll"
 $deviceDll = "src/EnergySim.Cli/bin/$config/EnergySim.Cli.dll"
 $diagnosticDll = "src/EnergySim.Diagnostic/bin/$config/EnergySim.Diagnostic.dll"
 $gatewayDll = "src/EnergySim.Gateway/bin/$config/EnergySim.Gateway.dll"
 $viewerDll = "src/EnergySim.Viewer/bin/$config/EnergySim.Viewer.dll"
+$persistenceDll = "src/EnergySim.Persistence/bin/$config/EnergySim.Persistence.dll"
 $startTime = '2026-06-21T04:00:00Z' # native master start (virtual UTC), the Docker master start is in compose.yaml
 if ($env:START_TIME) { $startTime = $env:START_TIME }
 $runName = 'run' # own run name (native): $env:RUN_NAME = 'demo1'
@@ -133,6 +134,7 @@ function Get-DeviceCommand([string]$name, [string]$type, [int]$modbusPort, [int]
 
 if ($Mode -eq 'docker') {
     Invoke-Native 'docker compose up -d --build --wait' # master, weather, wind-1, rabbitmq, influxdb, portainer
+    Open-Pane 'telemetry' 'persistence' "dotnet $persistenceDll" # first: its queue must exist before the gateway publishes
     Open-Pane 'telemetry' 'viewer' "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
     Open-Pane 'telemetry' 'gateway' "dotnet $gatewayDll"
     Open-Pane 'telemetry' 'diagnostic' "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
@@ -157,6 +159,7 @@ if ($Mode -eq 'pv2') {
 }
 Start-Sleep -Seconds 3
 Open-Pane 'telemetry' 'diagnostic' "dotnet $diagnosticDll --Port 1511"
+Open-Pane 'telemetry' 'persistence' "dotnet $persistenceDll" # before the gateway: its queue must exist
 Open-Pane 'telemetry' 'viewer' "dotnet $viewerDll"
 Open-Pane 'telemetry' 'gateway' "dotnet $gatewayDll"
 

@@ -1,6 +1,6 @@
 # InfluxDB contract (LB05)
 
-**State: planned, not implemented.** Decided by the team (Jakob, Jonas, Leon) on 2026-12-12. Reasons: [[technical-documentation/decisions]] (LB05).
+**State: implemented (`EnergySim.Persistence`), normal path checked live ([[evidence/lb05/step3]]).** Decided by the team (Jakob, Jonas, Leon) on 2026-12-12. Reasons: [[technical-documentation/decisions]] (LB05).
 
 ## Point
 One measurement per device type, one point per message, one field per value.
@@ -22,6 +22,10 @@ battery,deviceId=battery-1,runId=demo1-20261212-140500,runName=demo1 activePower
 
 - Power sign: generation positive, consumption negative ([[contracts/modbus-registers]])
 - Unit is part of the field name
+- Types: values float, `faultCode` and `sequence` integer, `state`, `warnFlags` (comma separated), `quality` string
+- Time precision: milliseconds
+- `runId` and `runName` are `unknown` if the gateway never reached the master
+- Queue of the app: `energysim.persistence` (durable, one message at a time)
 - Which values and why: [[technical-documentation/lb05-discussion]]
 
 ## Runs
@@ -49,7 +53,7 @@ Limits:
 - To check when building: RabbitMQ closes the channel if a message stays unacknowledged too long (default 30 min)
 
 ## Open (step 5)
-- Bucket and retention (today: `sensordata`, infinite), write precision, data types
+- Bucket and retention (today: `sensordata`, infinite)
 
 Related: [[technical-documentation/lb05-preparation|LB05 preparation]], [[index|Home]]
 

@@ -1,6 +1,6 @@
 # LB05 preparation (InfluxDB)
 
-State on 2026-12-12: **nothing of LB05 is implemented**. This note is the starting point for LB05 work.
+State on 2026-12-12 before implementation: **nothing of LB05 was implemented**. Progress: [[todo]]. This note is the starting point for LB05 work.
 Requirements: [[requirements]] (section LB05). Work plan: [[todo]].
 
 ## Task in one line

@@ -14,13 +14,14 @@ session=energysim # tmux session name
 
 cd "$(dirname "$0")/.." || exit 2
 config=Debug/net10.0 # build configuration
-programPattern='EnergySim\.(Cli|Time\.Cli|WeatherService|Diagnostic|Gateway|Viewer)\.dll'
+programPattern='EnergySim\.(Cli|Time\.Cli|WeatherService|Diagnostic|Gateway|Viewer|Persistence)\.dll'
 masterDll=src/EnergySim.Time.Cli/bin/$config/EnergySim.Time.Cli.dll
 weatherDll=src/EnergySim.WeatherService/bin/$config/EnergySim.WeatherService.dll
 deviceDll=src/EnergySim.Cli/bin/$config/EnergySim.Cli.dll
 diagnosticDll=src/EnergySim.Diagnostic/bin/$config/EnergySim.Diagnostic.dll
 gatewayDll=src/EnergySim.Gateway/bin/$config/EnergySim.Gateway.dll
 viewerDll=src/EnergySim.Viewer/bin/$config/EnergySim.Viewer.dll
+persistenceDll=src/EnergySim.Persistence/bin/$config/EnergySim.Persistence.dll
 startTime=${START_TIME:-2026-06-21T04:00:00Z} # native master start (virtual UTC), the Docker master start is in compose.yaml
 mode=${1:-native}
 
@@ -133,6 +134,7 @@ device() { # name type modbusPort clockPort
 
 if [ "$mode" = "docker" ]; then
   docker compose up -d --build --wait || exit 1 # master, weather, wind-1, rabbitmq, influxdb, portainer
+  openPane telemetry persistence "dotnet $persistenceDll" # first: its queue must exist before the gateway publishes
   openPane telemetry viewer "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
   openPane telemetry gateway "dotnet $gatewayDll"
   openPane telemetry diagnostic "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
@@ -158,6 +160,7 @@ if [ "$mode" = "pv2" ]; then
 fi
 sleep 3
 openPane telemetry diagnostic "dotnet $diagnosticDll --Port 1511"
+openPane telemetry persistence "dotnet $persistenceDll" # before the gateway: its queue must exist
 openPane telemetry viewer "dotnet $viewerDll"
 openPane telemetry gateway "dotnet $gatewayDll"
 
