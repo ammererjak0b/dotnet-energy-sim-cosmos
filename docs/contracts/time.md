@@ -26,6 +26,11 @@ Bind addresses must be an IP or `localhost`, `--time-host` is a host name or IP.
 
 `--autostart` (master): start the clock right after the service is up (unattended run).
 
+## Run id (LB05)
+The master defines the run: a new one at its start and at every restart. Name from `--run-name` (default `run`, 1 to 32 characters, letters, digits, `-`, `_`), id = `<name>-<yyyyMMdd-HHmmss>` (real time, UTC).
+
+Read with FC04 from the time service: input registers 200 to 249. 200 = version (1), 201 = length, from 202 one ASCII character per register. Readers: gateway. Code: `RunInfoCodec`.
+
 ## Clock definition (fields)
 SessionId, Generation, Revision, CounterFrequency, AnchorTimestamp, VirtualAnchor, Speed, Status.
 Virtual time = VirtualAnchor + (counter - AnchorTimestamp) / CounterFrequency * Speed while running, frozen while paused or stopped.

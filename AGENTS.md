@@ -23,6 +23,7 @@ TDD gilt für die LB02-Basisarbeit (Core und die drei Simulatoren). Ausnahmen pe
 - Before handing work back: build and run all tests, report the result honestly
 - LB02 Integrationsphase auf Branch teamarbeit: Tests nachgezogen statt Test-first (Teamentscheidung).
 - LB03: kein Test-first, Teamentscheidung. Bestehende Tests bleiben grün.
+- LB05: kein Test-first, Teamentscheidung (Token sparen). Erst der Code, dann die Unit-Tests, sonst wie LB04.
 - LB04: kein Test-first, Teamentscheidung. Erst der Code, dann alle zugehörigen Tests schreiben, dann laufen lassen und beheben. Vor dem Merge alles grün. Unit-Tests (`tests/EnergySim.UnitTests`) ohne Netzwerk und laufenden Dienst, Tests mit echter Schnittstelle in `tests/EnergySim.IntegrationTests`. Neue Tests mit festen Erwartungen aus Anforderung, Vertrag oder Formel, nicht aus dem Lauf übernommen
 
 ## Naming
@@ -126,7 +127,7 @@ Nächste Aufgabe LB05 (InfluxDB): noch nichts implementiert. Vor LB05-Arbeit `do
 
 ### Aufbau
 - Verteiltes System aus getrennten Prozessen, auf einem Rechner oder als Docker-Container: Master (`Time.Cli`), Wetter (`WeatherService`), 4 Geräte-Simulatoren (PV, Batterie, Ladestation, Wind) über `EnergySim.Cli`, Diagnose-Client (`Diagnostic`), Gateway (`Gateway`, Modbus -> RabbitMQ), Viewer (`Viewer`, RabbitMQ -> Konsole)
-- Projekte: `Core` (Vertrag, Uhr, Loop, CSV, Register-Map), `Weather`, `WeatherService`, `Modbus` (Uhr-Transport + Geräte-Server), `Time` (Autorität), `Time.Cli` (Master-Exe), `Terminal` (die eine UI), `Pv`, `Battery`, `Charger`, `Wind`, `Cli` (Komposition), `Diagnostic`, `Messaging` (Nachricht, Routing, RabbitMQ), `Gateway`, `Viewer`
+- Projekte: `Core` (Vertrag, Uhr, Loop, CSV, Register-Map), `Weather`, `WeatherService`, `Modbus` (Uhr-Transport + Geräte-Server), `Time` (Autorität), `Time.Cli` (Master-Exe), `Terminal` (die eine UI), `Pv`, `Battery`, `Charger`, `Wind`, `Cli` (Komposition), `Diagnostic`, `Messaging` (Nachricht, Routing, RabbitMQ), `Gateway`, `Viewer`, `Persistence` (RabbitMQ -> InfluxDB)
 - Tests: `tests/EnergySim.UnitTests` (Unit), `tests/EnergySim.IntegrationTests` (echter Server + Client, Label `Category=Integration`), Anleitung `tests/README.md`
 - Container: `compose.yaml`, Dockerfiles in `src/EnergySim.{Time.Cli,WeatherService,Cli}/`, Anleitung `docs/user-documentation/docker.md`
 - Projektgraph und Ports in `README.md`, keine Zyklen. Jedes Projekt hat ein eigenes `README.md` unter `src/<Projekt>/`

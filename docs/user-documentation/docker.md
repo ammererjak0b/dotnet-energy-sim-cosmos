@@ -108,18 +108,26 @@ Second wind simulator: copy the `wind-1` service block as `wind-2`, change `--id
 ## InfluxDB (LB05 preparation)
 No program of this project writes to it yet.
 
-1. `.env` needs `INFLUXDB_USER` and `INFLUXDB_PASSWORD` (see `.env.example`, password at least 8 characters)
+1. `.env` needs `INFLUXDB_USER`, `INFLUXDB_PASSWORD` (at least 8 characters) and `INFLUXDB_TOKEN` (see `.env.example`). Everyone has their own values
+   ```bash
+   openssl rand -hex 32   # a value for INFLUXDB_TOKEN
+   ```
 2. Start and check:
    ```bash
    docker compose up -d --wait influxdb
-   curl http://127.0.0.1:8086/health                  # "status":"pass"
-   docker exec influxdb influx bucket list --org dotnet   # sensordata
+   set -a; source .env; set +a
+   curl -s -H "Authorization: Token $INFLUXDB_TOKEN" "http://127.0.0.1:8086/api/v2/buckets?name=sensordata"   # lists sensordata
    ```
 3. Web UI `http://localhost:8086`, login from `.env`
-4. API token: Load Data -> API Tokens -> Generate API Token -> All Access. Keep it in `.env` or another ignored file, never in a committed file
-5. Stop: `docker compose stop influxdb`
+4. Stop: `docker compose stop influxdb`
 
-User, password, org and bucket are set only on the first start of an empty volume. Later changes in `.env` have no effect. `docker compose down -v` deletes all volumes (InfluxDB, RabbitMQ, Portainer).
+User, password, org, bucket and token are set only on the first start of an empty volume. Later changes in `.env` have no effect.
+
+InfluxDB was already started before the token existed (`curl` answers `unauthorized`), keeping the data: create a token and put the printed value into `.env` as `INFLUXDB_TOKEN`.
+```bash
+docker exec influxdb influx auth create --org dotnet --all-access
+```
+`docker compose down -v` deletes all volumes (InfluxDB, RabbitMQ, Portainer).
 
 The course demo (`InfluxDB_Demo`) stays outside the repo: put the token into its `appsettings.json` (org `dotnet`, bucket `sensordata`), then `dotnet run`.
 

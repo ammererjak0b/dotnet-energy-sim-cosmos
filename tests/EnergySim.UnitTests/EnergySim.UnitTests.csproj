@@ -31,6 +31,7 @@
     <ProjectReference Include="..\..\src\EnergySim.Messaging\EnergySim.Messaging.csproj" />
     <ProjectReference Include="..\..\src\EnergySim.Gateway\EnergySim.Gateway.csproj" />
     <ProjectReference Include="..\..\src\EnergySim.Viewer\EnergySim.Viewer.csproj" />
+    <ProjectReference Include="..\..\src\EnergySim.Persistence\EnergySim.Persistence.csproj" />
   </ItemGroup>
 
 </Project>

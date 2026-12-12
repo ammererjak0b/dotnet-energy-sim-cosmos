@@ -1,6 +1,6 @@
 # LB05 preparation (InfluxDB)
 
-State on 2026-12-12: **nothing of LB05 is implemented**. This note is the starting point for LB05 work.
+State on 2026-12-12 before implementation: **nothing of LB05 was implemented**. Progress: [[todo]]. This note is the starting point for LB05 work.
 Requirements: [[requirements]] (section LB05). Work plan: [[todo]].
 
 ## Task in one line
@@ -50,6 +50,8 @@ Jakob's vault, `05SEMESTER/05DOTNETPROGRAMMIERUNG/05/`: assignment PDF, InfluxDB
 - Proposal (not decided): only the new persistence app uses the Generic Host like the demo. Existing apps stay unchanged
 
 ## Open decisions (team)
+Decided on 2026-12-12: 1, 3, 5, 6, and most of 2 ([[technical-documentation/decisions]], [[contracts/influxdb]]). Open: types, precision, bucket and retention (4), DI (7), test policy (8), owner (9).
+
 1. Which data to store, and which history questions justify it
 2. Measurements, tags, fields, types, units, timestamp precision
 3. Keep earlier runs or overwrite, and how to tell them apart

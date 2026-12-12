@@ -26,6 +26,7 @@ Beenden: Ctrl+C oder `quit`, Exit-Code 0. Fehlerhafte Argumente: Text, Usage, Ex
 | Key | Standard |
 |---|---|
 | `PollIntervalMs` | 1000 (100 bis 60000) |
+| `Master:Host`, `Master:Port` | `127.0.0.1`, 1502 (Run-ID vom Master) |
 | `UnitId` | 1 |
 | `Devices[]` | `Id`, `Type`, `Host`, `Port`: pv-1 1511, battery-1 1512, charger-1 1513, wind-1 1514 |
 | `Rabbit:Host/Port/VirtualHost/Exchange` | localhost, 5672, `/`, `energysim.telemetry` |

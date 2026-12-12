@@ -203,4 +203,41 @@ AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokumen
 - **Artefact:** `docs/evidence/lb04/`, `src/EnergySim.Viewer/ViewerRunner.cs`, `src/EnergySim.Gateway/GatewayRunner.cs`, `docs/requirements.md`, `docs/todo.md`
 - **Test:** Build 0 Warnungen, 619 Unit + 9 Integrationstests grün. Offen: jede Person startet den eigenen Container einmal selbst und pflegt das persönliche Journal, Windows-Skripte auf echtem Windows, IDE-Testlauf
 
+## 2026-12-12 - LB05 Schritt 1 und 2 (Besprechung, noch kein Code)
+
+- **Beteiligte:** Jonas, Leon, Jakob (Agent über Jakobs Rechner, Claude Sonnet 5.5)
+
+**Schritt 1: Kurs-Demo**
+- InfluxDB-Demo ausgeführt (Jakob)
+
+**Schritt 2: Welche Daten speichern**
+- Nur Nützliches, nicht jede Nachricht komplett
+- Fragen: PV-Energie pro Tag, Batterie-SoC, Gesamtleistung, Fehler/Quality, Ladeports, PV+Wind vs. Laden (nur Query)
+- Immer: Gerät, Simulationszeit, Sequence, Quality
+- Weg: Temperaturen, Sonnenstand, Rotordrehzahl, Gondelrichtung
+- Details: `docs/technical-documentation/lb05-discussion.md`
+- Offen: Schritt 5 App/Tests/Nachweis
+
+**Schritt 3: Datenmodell und Läufe**
+- Ein Measurement pro Gerätetyp, ein Feld pro Wert, Einheit im Feldnamen
+- Alle Läufe behalten: Tags `runId` (mit Zeitstempel) und `runName`
+- Neuer Lauf bei Master-Start und Restart, Name automatisch oder `--run-name`
+- Gateway fragt Master, Run-ID kommt in die Nachricht
+- Details: `docs/contracts/influxdb.md`, `decisions.md`
+
+**Schritt 4: Fehlerfälle**
+- Ack erst nach dem Speichern in InfluxDB
+- InfluxDB weg: Nachricht behalten, alle 20 s neu versuchen
+- Eigene durable Queue, Nachrichten warten auf die App
+- Ungültiges JSON: loggen und verwerfen, keine Schleife
+- `Bad`: nur zählen und loggen, nicht speichern
+
+"We made decisions based on each step in the Angabe and now we let the AI develop everything step by step."
+
+**Umsetzung (Claude Sonnet 5.5, Test durch Jakob)**
+- Setup: API-Token aus `.env`, Healthcheck, InfluxDB im Run-Skript
+- Run-ID vom Master über Gateway in jede Nachricht, live geprüft inkl. Restart
+- Persistence-App: eigene Queue, Ack nach Speichern, Retry 20 s. Live-Test Normalfall und InfluxDB-Ausfall ok
+- Build 0 Warnungen, 637 Unit + 10 Integrationstests grün. Offen: Windows-Skript, Nachweise
+
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Journaleinträge LB04 WP1 bis WP8)

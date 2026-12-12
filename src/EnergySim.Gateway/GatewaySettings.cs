@@ -32,9 +32,13 @@ public sealed class GatewaySettings
     private const int DEFAULT_POLL_INTERVAL_MS = 1000;
     private const int MIN_POLL_INTERVAL_MS = 100;
     private const int MAX_POLL_INTERVAL_MS = 60000;
+    private const string DEFAULT_MASTER_HOST = "127.0.0.1";
+    private const int DEFAULT_MASTER_PORT = 1502;
 
-    private GatewaySettings(int pollIntervalMs, byte unitId, List<GatewayDeviceConfig> devices, RabbitOptions rabbit)
+    private GatewaySettings(int pollIntervalMs, byte unitId, List<GatewayDeviceConfig> devices, RabbitOptions rabbit, string masterHost, int masterPort)
     {
+        MasterHost = masterHost;
+        MasterPort = masterPort;
         PollIntervalMs = pollIntervalMs;
         UnitId = unitId;
         Devices = devices;
@@ -48,6 +52,10 @@ public sealed class GatewaySettings
     public List<GatewayDeviceConfig> Devices { get; }
 
     public RabbitOptions Rabbit { get; }
+
+    public string MasterHost { get; } // time service, source of the run id
+
+    public int MasterPort { get; }
 
     /// <summary>Throws InvalidOperationException for invalid values.</summary>
     public static GatewaySettings load(IConfiguration configuration)
@@ -75,7 +83,14 @@ public sealed class GatewaySettings
         }
 
         RabbitOptions rabbit = RabbitOptions.load(configuration);
-        return new GatewaySettings(pollIntervalMs, (byte)unitId, devices, rabbit);
+        string? masterHost = configuration["Master:Host"];
+        if (string.IsNullOrEmpty(masterHost))
+        {
+            masterHost = DEFAULT_MASTER_HOST;
+        }
+
+        int masterPort = readInt(configuration, "Master:Port", DEFAULT_MASTER_PORT, PortRules.MIN_PORT, PortRules.MAX_PORT);
+        return new GatewaySettings(pollIntervalMs, (byte)unitId, devices, rabbit, masterHost, masterPort);
     }
 
     private static GatewayDeviceConfig readDevice(IConfigurationSection section)

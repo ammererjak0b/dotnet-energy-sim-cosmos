@@ -1,7 +1,8 @@
 <#
 EnergySim proof run (Windows, PowerShell 5.1 or 7), headless, no windows:
-master, weather, pv-1, pv-2, battery-1, charger-1, wind-1, diagnostic clients
-steps: start, speed change, pause, single step, resume, restart, same weather, diagnostic read/write, controlled stop
+master, weather, pv-1, pv-2, battery-1, charger-1, wind-1, persistence, gateway, diagnostic clients
+steps: start, speed change, pause, single step, resume, restart, same weather, diagnostic read/write, database content, persistence app stopped and started, controlled stop
+needs: Docker Desktop with compose (starts rabbitmq and influxdb, leaves them running), .env
   .\scripts\proof-run.ps1 [-LogDir proof-logs]     (repo root, after dotnet build EnergySim.sln)
   $env:MASTER_PORT = 1520; .\scripts\proof-run.ps1  when another master already uses 1502
 Linux twin: scripts/proof-run.sh (same steps, same marker lines).
@@ -76,6 +77,27 @@ public static class EnergySimLogSink
 }
 "@
 
+if (-not (Test-Path .env)) {
+    Write-Host '.env missing: copy .env.example to .env and set the values'
+    exit 1
+}
+Get-Content .env | ForEach-Object { if ($_ -match '^\s*([^#=\s]+)\s*=\s*(.*)$') { [Environment]::SetEnvironmentVariable($Matches[1], $Matches[2]) } }
+$gatewayDll = "src/EnergySim.Gateway/bin/$config/EnergySim.Gateway.dll"
+$persistenceDll = "src/EnergySim.Persistence/bin/$config/EnergySim.Persistence.dll"
+$runName = 'proof-' + (Get-Date -Format 'HHmmss') # own name per proof run, so queries see only this run
+docker compose up -d --wait rabbitmq influxdb
+if ($LASTEXITCODE -ne 0) { throw 'docker compose failed' }
+
+function Get-QueueLength { # messages waiting for the persistence app
+    $pair = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("$($env:RABBITMQ_USER):$($env:RABBITMQ_PASSWORD)"))
+    return (Invoke-RestMethod 'http://127.0.0.1:15672/api/queues/%2F/energysim.persistence' -Headers @{ Authorization = "Basic $pair" }).messages
+}
+
+function Get-PointCounts { # points per run and device of this proof run
+    $query = "from(bucket:`"sensordata`") |> range(start: 2020-01-01T00:00:00Z, stop: 2035-01-01T00:00:00Z) |> filter(fn:(r)=>r.runName==`"$runName`" and r._field==`"sequence`") |> group(columns:[`"runId`",`"deviceId`"]) |> count() |> keep(columns:[`"runId`",`"deviceId`",`"_value`"])"
+    return Invoke-RestMethod 'http://127.0.0.1:8086/api/v2/query?org=dotnet' -Method Post -Headers @{ Authorization = "Token $($env:INFLUXDB_TOKEN)" } -ContentType 'application/vnd.flux' -Body $query
+}
+
 function Get-NowMs { return [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
 
 function Write-Note([string]$text) {
@@ -114,7 +136,7 @@ function Start-Prog([string]$name, [string[]]$arguments) {
 
 function Send-Line($process, [string]$text) { $process.StandardInput.WriteLine($text) }
 
-$master = Start-Prog 'master' @($masterDll, '--headless', '--port', "$masterPort", '--start', '2026-06-21T10:00:00Z', '--speed', '60')
+$master = Start-Prog 'master' @($masterDll, '--headless', '--port', "$masterPort", '--start', '2026-06-21T10:00:00Z', '--speed', '60', '--run-name', $runName)
 function Send-Master([string]$text) { Write-Note "master< $text"; Send-Line $master $text }
 [void](Wait-For (Join-Path $LogDir 'master.log') 'commands:' 10)
 
@@ -140,6 +162,11 @@ Start-Diag 'pv-1' 1511
 Start-Diag 'battery-1' 1512
 Start-Diag 'pv-2' 1521
 Start-Sleep -Seconds 2
+
+# persistence first (its queue must exist), then the gateway
+$persistence = Start-Prog 'persistence' @($persistenceDll)
+[void](Wait-For (Join-Path $LogDir 'persistence.log') 'persistence connected' 20)
+$gateway = Start-Prog 'gateway' @($gatewayDll, '--Master:Port', "$masterPort")
 
 # sample: marker with real time in the three diagnostic logs, then header on all three clients back to back
 $sampleNo = 0
@@ -224,7 +251,28 @@ Send-Line $diags['pv-1'] 'header' # after
 Send-Line $diags['pv-2'] 'header' # pv-2 unchanged for comparison
 Start-Sleep -Seconds 2
 
+Write-Note 'STEP 9b database content of this run'
+Start-Sleep -Seconds 3
+Get-PointCounts | Tee-Object -FilePath (Join-Path $LogDir 'database-before.csv')
+
+Write-Note 'STEP 9c persistence app stopped: messages wait in the queue'
+Send-Line $persistence 'quit'
+[void]$persistence.WaitForExit(15000); Write-Note "exit persistence code $($persistence.ExitCode)"
+Start-Sleep -Seconds 10
+Write-Note "queue while the app is down: $(Get-QueueLength) messages"
+
+Write-Note 'STEP 9d persistence app started again: queue drains'
+$persistence = Start-Prog 'persistence' @($persistenceDll)
+Start-Sleep -Seconds 10
+Write-Note "queue after the restart: $(Get-QueueLength) messages"
+Get-PointCounts | Tee-Object -FilePath (Join-Path $LogDir 'database-after.csv')
+
 Write-Note 'STEP 10 controlled shutdown'
+Send-Line $gateway 'quit'
+Start-Sleep -Seconds 2
+Send-Line $persistence 'quit'
+[void]$gateway.WaitForExit(15000); Write-Note "exit gateway code $($gateway.ExitCode)"
+[void]$persistence.WaitForExit(15000); Write-Note "exit persistence code $($persistence.ExitCode)"
 foreach ($name in $diags.Keys) { Send-Line $diags[$name] 'quit' }
 Start-Sleep -Seconds 1
 foreach ($name in $devices.Keys) { Send-Line $devices[$name] 'quit' }

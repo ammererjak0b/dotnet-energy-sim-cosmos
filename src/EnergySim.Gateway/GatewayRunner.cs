@@ -12,7 +12,7 @@ public static class GatewayRunner
     private const int BACKOFF_START_MS = 1000;
     private const int BACKOFF_MAX_MS = 10000;
 
-    private const string USAGE = "usage: dotnet run --project src/EnergySim.Gateway -- [--PollIntervalMs <100..60000>] [--UnitId <1..247>] [--Rabbit:Host <host>] [--Rabbit:Port <port>]  (RABBITMQ_USER and RABBITMQ_PASSWORD from the environment)";
+    private const string USAGE = "usage: dotnet run --project src/EnergySim.Gateway -- [--PollIntervalMs <100..60000>] [--UnitId <1..247>] [--Master:Host <host>] [--Master:Port <port>] [--Rabbit:Host <host>] [--Rabbit:Port <port>]  (RABBITMQ_USER and RABBITMQ_PASSWORD from the environment)";
 
     public static async Task<int> runAsync(string[] args, CancellationTokenSource cancellation)
     {
@@ -66,6 +66,8 @@ public static class GatewayRunner
         }
 
         await using TelemetryPublisher publisher = new TelemetryPublisher(settings.Rabbit);
+        using MasterRunReader runReader = new MasterRunReader(settings.MasterHost, settings.MasterPort);
+        string reportedRun = string.Empty; // last printed run id or error
         int backoffMs = BACKOFF_START_MS;
         DateTime nextConnectAttemptUtc = DateTime.UtcNow;
         long droppedCount = 0;
@@ -96,12 +98,21 @@ public static class GatewayRunner
                     }
                 }
 
+                runReader.refresh();
+                reportedRun = await reportRunAsync(runReader, reportedRun);
+
                 foreach (GatewayDevice device in devices)
                 {
                     TelemetryMessage? message = device.poll(DateTime.UtcNow, cancellationToken);
                     if (message == null)
                     {
                         continue;
+                    }
+
+                    if (runReader.Current != null)
+                    {
+                        message.RunId = runReader.Current.Id;
+                        message.RunName = runReader.Current.Name;
                     }
 
                     bool published = await tryPublishAsync(publisher, message, cancellationToken);
@@ -120,6 +131,28 @@ public static class GatewayRunner
                 device.Dispose();
             }
         }
+    }
+
+    /// <summary>Prints a new run id or a new master error once, returns what is now printed.</summary>
+    private static async Task<string> reportRunAsync(MasterRunReader runReader, string reported)
+    {
+        if (runReader.Error.Length > 0)
+        {
+            if (runReader.Error != reported)
+            {
+                await Console.Error.WriteLineAsync("master: " + runReader.Error);
+            }
+
+            return runReader.Error;
+        }
+
+        if (runReader.Current != null && runReader.Current.Id != reported)
+        {
+            await Console.Out.WriteLineAsync("run " + runReader.Current.Id);
+            return runReader.Current.Id;
+        }
+
+        return reported;
     }
 
     private static async Task<bool> tryPublishAsync(TelemetryPublisher publisher, TelemetryMessage message, CancellationToken cancellationToken)

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# EnergySim proof run (Linux, bash), headless, no windows: master, weather, pv-1, pv-2, battery-1, charger-1, wind-1, diagnostic clients
-# steps: start, speed change, pause, single step, resume, restart, same weather, diagnostic read/write, controlled stop
+# EnergySim proof run (Linux, bash), headless, no windows: master, weather, pv-1, pv-2, battery-1, charger-1, wind-1, persistence, gateway, diagnostic clients
+# steps: start, speed change, pause, single step, resume, restart, same weather, diagnostic read/write, database content, persistence app stopped and started, controlled stop
+# needs: docker compose (starts rabbitmq and influxdb, leaves them running), .env, curl
 # usage: scripts/proof-run.sh [logDir]   (run from repo root, after dotnet build EnergySim.sln)
 # Windows twin: scripts/proof-run.ps1 (same steps, same marker lines)
 # MASTER_PORT=1520 scripts/proof-run.sh   when another master already uses 1502
@@ -20,6 +21,24 @@ weatherDll=src/EnergySim.WeatherService/bin/$cfg/EnergySim.WeatherService.dll
 deviceDll=src/EnergySim.Cli/bin/$cfg/EnergySim.Cli.dll
 diagDll=src/EnergySim.Diagnostic/bin/$cfg/EnergySim.Diagnostic.dll
 
+if [ ! -f .env ]; then
+  echo ".env missing: cp .env.example .env and set the values"
+  exit 1
+fi
+set -a; source .env; set +a # broker and database credentials
+gatewayDll=src/EnergySim.Gateway/bin/$cfg/EnergySim.Gateway.dll
+persistenceDll=src/EnergySim.Persistence/bin/$cfg/EnergySim.Persistence.dll
+runName=proof-$(date +%H%M%S) # own name per proof run, so queries see only this run
+docker compose up -d --wait rabbitmq influxdb || exit 1
+
+queueLength() { # messages waiting for the persistence app
+  curl -s -u "$RABBITMQ_USER:$RABBITMQ_PASSWORD" http://127.0.0.1:15672/api/queues/%2F/energysim.persistence | grep -o '"messages":[0-9]*' | head -1 | cut -d: -f2
+}
+pointCounts() { # points per run and device of this proof run
+  curl -s -H "Authorization: Token $INFLUXDB_TOKEN" -H 'Content-Type: application/vnd.flux' 'http://127.0.0.1:8086/api/v2/query?org=dotnet' \
+    --data-binary "from(bucket:\"sensordata\") |> range(start: 2020-01-01T00:00:00Z, stop: 2035-01-01T00:00:00Z) |> filter(fn:(r)=>r.runName==\"$runName\" and r._field==\"sequence\") |> group(columns:[\"runId\",\"deviceId\"]) |> count() |> keep(columns:[\"runId\",\"deviceId\",\"_value\"])" | tr -d '\r'
+}
+
 nowMs() { date +%s%3N; }
 note() { echo "$(nowMs) $*" | tee -a "$logDir/steps.log"; }
 waitFor() { # file pattern timeoutSeconds
@@ -33,7 +52,7 @@ waitFor() { # file pattern timeoutSeconds
 
 # master: stdin from fifo, kept open on fd 9
 mkfifo "$pipeDir/master.in"
-dotnet $masterDll --headless --port "$masterPort" --start 2026-06-21T10:00:00Z --speed 60 \
+dotnet $masterDll --headless --port "$masterPort" --start 2026-06-21T10:00:00Z --speed 60 --run-name "$runName" \
   < "$pipeDir/master.in" > "$logDir/master.log" 2>&1 &
 masterPid=$!
 exec 9<>"$pipeDir/master.in"
@@ -74,6 +93,21 @@ diagStart pv-1 1511 20
 diagStart battery-1 1512 21
 diagStart pv-2 1521 22
 sleep 2
+
+# persistence first (its queue must exist), then the gateway
+persistenceStart() {
+  [ -p "$pipeDir/persistence.in" ] || mkfifo "$pipeDir/persistence.in"
+  dotnet $persistenceDll < "$pipeDir/persistence.in" >> "$logDir/persistence.log" 2>&1 &
+  persistencePid=$!
+  exec 30<>"$pipeDir/persistence.in"
+}
+: > "$logDir/persistence.log"
+persistenceStart
+waitFor "$logDir/persistence.log" "persistence connected" 20
+mkfifo "$pipeDir/gateway.in"
+dotnet $gatewayDll --Master:Port "$masterPort" < "$pipeDir/gateway.in" > "$logDir/gateway.log" 2>&1 &
+gatewayPid=$!
+exec 31<>"$pipeDir/gateway.in"
 
 # sample: marker with real time, then header on both clients back to back
 sampleNo=0
@@ -160,7 +194,28 @@ echo header >&20   # after
 echo header >&22   # pv-2 unchanged for comparison
 sleep 2
 
+note "STEP 9b database content of this run"
+sleep 3
+pointCounts | tee "$logDir/database-before.csv"
+
+note "STEP 9c persistence app stopped: messages wait in the queue"
+echo quit >&30
+wait $persistencePid; note "exit persistence code $?"
+sleep 10
+note "queue while the app is down: $(queueLength) messages"
+
+note "STEP 9d persistence app started again: queue drains"
+persistenceStart
+sleep 10
+note "queue after the restart: $(queueLength) messages"
+pointCounts | tee "$logDir/database-after.csv"
+
 note "STEP 10 controlled shutdown"
+echo quit >&31
+sleep 2
+echo quit >&30
+wait $gatewayPid; note "exit gateway code $?"
+wait $persistencePid; note "exit persistence code $?"
 for fd in 20 21 22; do echo quit >&$fd; done
 sleep 1
 for fd in 10 11 12 13 14; do echo quit >&$fd; done
