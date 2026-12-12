@@ -9,7 +9,7 @@ Everything decided and done. Requirements: [[requirements]]. User view: [[user-d
 | [[technical-documentation/test-and-evidence\|Test and evidence]] | Tests, proof runs, run scripts |
 | [[technical-documentation/workflow\|Workflow]] | Team, agents, repo rules |
 | [[technical-documentation/lb05-preparation\|LB05 preparation]] | InfluxDB task: state, gaps, open decisions. Read before LB05 work |
-| [[technical-documentation/lb05-discussion\|LB05 discussion]] | What was talked about on 2026-12-12, nothing decided yet |
+| [[technical-documentation/lb05-discussion\|LB05 discussion]] | LB05 decisions of the team, step by step |
 
 ## Existing detail docs (not duplicated here)
 - [[architecture/modbus-virtual-time]]: clock model, Modbus transport, startup, failures

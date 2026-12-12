@@ -1,17 +1,19 @@
 # EnergySim
 
-Distributed energy simulation (LB04 state). Separate processes, on one machine or as Docker containers:
+Distributed energy simulation (LB05 state). Separate processes, on one machine or as Docker containers:
 - master (time service): owns virtual time
 - weather service: one weather for all (HTTP)
 - 4 field device simulators: PV, battery, charger, wind (each with its own Modbus server)
 - diagnostic client: reads and writes devices over Modbus
 - gateway: reads the devices over Modbus and publishes them to RabbitMQ, viewer: prints the messages
+- persistence: stores the messages in InfluxDB, queryable by simulation time
 
 Docs (open `docs/` as an Obsidian vault): [requirements](docs/requirements.md), [technical](docs/technical-documentation/index.md), [user](docs/user-documentation/index.md), [to-do](docs/todo.md)
 
 ## Prerequisites
 - .NET 10 SDK (`global.json`)
-- Docker + Docker Compose v2 (only for RabbitMQ and the containers)
+- Docker + Docker Compose v2 (RabbitMQ, InfluxDB and the containers)
+- `.env`: `cp .env.example .env`, set the passwords and `INFLUXDB_TOKEN` (any long random text)
 - No internet at runtime: weather data lies in the repo (`src/EnergySim.Weather/data`)
 
 ## Build and test
@@ -48,6 +50,9 @@ flowchart LR
     Gw["Gateway"] -->|Modbus read| Devices
     Gw -->|AMQP 0-9-1| Rabbit[("RabbitMQ<br/>Docker :5672")]
     Rabbit --> View["Viewer"]
+    Rabbit -->|durable queue| Persist["Persistence"]
+    Persist -->|HTTP| Influx[("InfluxDB<br/>Docker :8086")]
+    Gw -->|run id| Master
 ```
 Contract for registers and ports: [docs/contracts/modbus-registers.md](docs/contracts/modbus-registers.md)
 Message contract and routing: [docs/contracts/messaging.md](docs/contracts/messaging.md). Requirements: [docs/requirements.md](docs/requirements.md).
@@ -94,6 +99,7 @@ Owner = main responsible person.
 | `Messaging` | Telemetry message, routing, RabbitMQ wrapper (only project with RabbitMQ.Client) | open |
 | `Gateway` | Modbus client, publishes device states to RabbitMQ | Leon |
 | `Viewer` | RabbitMQ consumer, console output | open |
+| `Persistence` | RabbitMQ consumer, writes to InfluxDB | open |
 | `tests/EnergySim.UnitTests` | xUnit unit tests (no network, no running service) | shared |
 | `tests/EnergySim.IntegrationTests` | xUnit integration tests, real device Modbus server + real client over TCP, see [tests/README.md](tests/README.md) | shared |
 
@@ -121,6 +127,7 @@ flowchart TD
     Gateway --> Modbus
     Gateway --> Messaging
     Viewer --> Messaging
+    Persistence --> Messaging
     WeatherService --> Core
     WeatherService --> Weather
     Modbus --> Core
@@ -138,8 +145,8 @@ Linux (bash) and Windows (PowerShell) twins, same steps. Details: [docs/user-doc
 
 | Script | Does |
 |---|---|
-| `scripts/run-simulation.sh` / `.ps1` | `native` (default): master, weather, 4 devices, diagnostic, viewer, gateway in one window with tabs and panes (Linux: tmux, Windows: Windows Terminal) + RabbitMQ from Docker. `pv2`: plus a second PV. `docker`: master, weather, wind-1, RabbitMQ, Portainer as containers, gateway, viewer, diagnostic native. `stop`: stop everything |
-| `scripts/proof-run.sh` / `.ps1` | headless automated proof run: start, speed, pause, single step, resume, restart, weather, diagnostic, controlled stop. Logs in `proof-logs/` (or the given folder) |
+| `scripts/run-simulation.sh` / `.ps1` | `native` (default): master, weather, 4 devices, diagnostic, persistence, viewer, gateway with tabs and panes (Linux: tmux in the current terminal, Windows: Windows Terminal) + RabbitMQ and InfluxDB from Docker. Own run name: `RUN_NAME=demo1`. `pv2`: plus a second PV. `docker`: master, weather, wind-1, RabbitMQ, Portainer as containers, gateway, viewer, diagnostic native. `stop`: stop everything |
+| `scripts/proof-run.sh` / `.ps1` | headless automated proof run: start, speed, pause, single step, resume, restart, weather, diagnostic, database content, persistence app stopped and started, controlled stop. Logs in `proof-logs/` (or the given folder) |
 
 ```bash
 scripts/run-simulation.sh docker            # Linux
@@ -237,6 +244,7 @@ Gateway, viewer and diagnostic client run natively against the published ports (
 | Device down (gateway) | one `Bad` message per outage, error line, `Good` again after recovery | [Gateway README](src/EnergySim.Gateway/README.md) |
 | Broker down | gateway and viewer retry 1 s to 10 s, log each attempt, gateway counts dropped states | [Gateway README](src/EnergySim.Gateway/README.md) |
 | Invalid write | value restored, warn flag b2 until next valid write | [modbus-registers.md](docs/contracts/modbus-registers.md) |
+| InfluxDB down | persistence keeps the message, retries every 20 s | [influxdb.md](docs/contracts/influxdb.md) |
 | Port in use | message, exit code 1 | [Modbus README](src/EnergySim.Modbus/README.md) |
 | User exit | Ctrl+C, `Q` or `quit`, exit code 0 | - |
 
@@ -247,6 +255,11 @@ Gateway, viewer and diagnostic client run natively against the published ports (
 - Device Modbus server binds `0.0.0.0` by default (`--Modbus:Host`), no authentication
 - Gateway reads header and device block in separate requests, torn reads are detected by a second sequence check. Telemetry is not buffered during a broker outage
 - Dashboard and diagnostic client poll `Console.KeyAvailable`
+
+## Device history (LB05)
+- How to start, query and stop: [docs/user-documentation/history.md](docs/user-documentation/history.md)
+- Data layout: [docs/contracts/influxdb.md](docs/contracts/influxdb.md), decisions: [docs/technical-documentation/decisions.md](docs/technical-documentation/decisions.md)
+- Evidence: [steps 1 and 2](docs/evidence/lb05/step1-2.md), [step 3 and database outage](docs/evidence/lb05/step3.md)
 
 ## More
 - Docs vault (open `docs/` in Obsidian): [requirements](docs/requirements.md), [technical](docs/technical-documentation/index.md), [user](docs/user-documentation/index.md)

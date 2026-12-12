@@ -22,6 +22,9 @@ battery,deviceId=battery-1,runId=demo1-20261212-140500,runName=demo1 activePower
 
 - Power sign: generation positive, consumption negative ([[contracts/modbus-registers]])
 - Unit is part of the field name
+- Tags identify a series and are used to filter (`deviceId`, `runId`, `runName`). Fields are what changes with every reading (values, state, quality, sequence)
+- Bucket `sensordata`, retention infinite (default kept), so old simulation times are never cut off
+- Query ranges use simulation time, not `-15m`
 - Types: values float, `faultCode` and `sequence` integer, `state`, `warnFlags` (comma separated), `quality` string
 - Time precision: milliseconds
 - `runId` and `runName` are `unknown` if the gateway never reached the master
@@ -52,8 +55,8 @@ Limits:
 - History shows faults and `Uncertain`, not `Bad`
 - To check when building: RabbitMQ closes the channel if a message stays unacknowledged too long (default 30 min)
 
-## Open (step 5)
-- Bucket and retention (today: `sensordata`, infinite)
+## Not tested
+- App stopped while the gateway publishes, `Bad` message in the live system, database outage over 30 min
 
 Related: [[technical-documentation/lb05-preparation|LB05 preparation]], [[index|Home]]
 

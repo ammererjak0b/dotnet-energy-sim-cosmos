@@ -239,5 +239,6 @@ AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokumen
 - Run-ID vom Master über Gateway in jede Nachricht, live geprüft inkl. Restart
 - Persistence-App: eigene Queue, Ack nach Speichern, Retry 20 s. Live-Test Normalfall und InfluxDB-Ausfall ok
 - Build 0 Warnungen, 637 Unit + 10 Integrationstests grün. Offen: Windows-Skript, Nachweise
+- PR #10, #9, #8 in `main`, alte Branches gelöscht (außer `lb03`), Tags `lb02-2026` bis `lb05-2026`
 
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Journaleinträge LB04 WP1 bis WP8)
