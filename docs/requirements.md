@@ -17,7 +17,7 @@ Related: [[technical-documentation/index|Technical documentation]], [[user-docum
 | SYS-5 | Several instances of one device type possible (own id, own ports) | done |
 | SYS-6 | Clean shutdown on Ctrl+C, `Q` or `quit`, exit code 0 | done |
 | SYS-7 | Optional CSV history per device | done |
-| SYS-8 | Run scripts for Linux (bash) and Windows (PowerShell) with the same steps: whole simulation in own windows (native or Docker mode), headless proof run | Linux verified. Windows: `proof-run.ps1` ran in PowerShell 7 on Linux, `run-simulation.ps1` parsed and its window command checked ([[evidence/lb04/scripts]]). 2026-12-12: broker detection tested on Windows PowerShell 5.1 with a Docker fake (missing after stop, stopped, running); full window and process lifecycle not yet verified |
+| SYS-8 | Run scripts for Linux (bash) and Windows (PowerShell) with the same steps: whole simulation in own windows (native or Docker mode), headless proof run | Earlier Linux verification: [[evidence/lb04/scripts]]. 2026-12-12: native Windows PowerShell 5.1 start, stop and restart verified with RabbitMQ and InfluxDB; 10 application processes and persistence connection checked. Nine container regression cases pass. Latest Bash change syntax-checked only; Windows Docker mode and full proof run still open |
 
 ## Time (TIM)
 Contract: [[contracts/time]]. Details: [[architecture/modbus-virtual-time]]
@@ -131,7 +131,7 @@ Evidence: logs from `scripts/run-simulation.sh` and `scripts/proof-run.sh`, [[te
 | AC-6 | Broker stop/start: reconnect messages, counter, current state after | verified (reconnect lines, 76 dropped states counted, current state after, [[evidence/lb04/e2e-native]]) |
 | AC-7 | All apps and broker stop in a controlled way | verified (nine programs exit 0, containers stop in about 1 s, [[evidence/lb04/e2e-native]], [[evidence/lb04/wp4-containers]]) |
 | AC-8 | No secret in the repo, `.env.example` exists | verified by code reading (`.env` not tracked, `.env.example` placeholders) |
-| AC-9 | Diagnostic client and the run scripts (`scripts/run-simulation.*`, `scripts/proof-run.*`) still work | verified on Linux (diagnostic client, run scripts, [[evidence/lb04/scripts]]). Windows scripts not run on Windows |
+| AC-9 | Diagnostic client and the run scripts (`scripts/run-simulation.*`, `scripts/proof-run.*`) still work | verified on Linux (diagnostic client, run scripts, [[evidence/lb04/scripts]]). 2026-12-12: native Windows start/stop/restart verified; diagnostic process running. Windows Docker mode and proof run still open |
 
 Note: the journal reports a run with 4 devices in the viewer, broker stop/start and device stop. Pause test and evidence screenshots are still open, so all ACs stay open until evidence is attached.
 

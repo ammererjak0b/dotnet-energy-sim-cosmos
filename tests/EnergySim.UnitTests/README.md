@@ -21,8 +21,9 @@ NuGet-Pakete. Nach dem Wiederherstellen der Pakete sollen die Tests ohne
 Internetverbindung ausführbar sein.
 
 `Scripts/RunSimulationTests.cs` prüft unter Windows PowerShell 5.1 die
-RabbitMQ-Erkennung des Startskripts: Container fehlt nach `stop`, Container ist
-gestoppt und Container läuft bereits. Ein nativer Docker-Ersatz liefert feste
+RabbitMQ- und InfluxDB-Erkennung des Startskripts: Container fehlt nach `stop`,
+Container ist gestoppt und Container läuft bereits. Für InfluxDB werden freie
+und belegte Ports geprüft. Ein nativer Docker-Ersatz liefert feste
 Antworten; Docker, Netzwerk und laufende Dienste werden nicht benötigt. Auf
 anderen Betriebssystemen sind diese Windows-Tests als übersprungen markiert.
 

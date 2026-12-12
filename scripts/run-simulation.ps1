@@ -118,7 +118,7 @@ $busy = @($ports | Where-Object { Test-PortBusy $_ })
 if ((docker ps --filter 'name=^/energysim-rabbitmq$' --filter 'status=running' --format '{{.Names}}') -eq 'energysim-rabbitmq') {
     $busy = @($busy | Where-Object { $_ -ne 5672 }) # our broker already runs: fine
 }
-if ((docker inspect -f '{{.State.Running}}' influxdb 2>$null) -ne 'true') {
+if ((docker ps --filter 'name=^/influxdb$' --filter 'status=running' --format '{{.Names}}') -ne 'influxdb') {
     if (Test-PortBusy 8086) { $busy += 8086 } # InfluxDB, only checked if our container is not running
 }
 if ($busy.Count -gt 0) {

@@ -1,5 +1,29 @@
 # Entwicklungsjournal Jonas Kreibich - Aufgabe 02
 
+## 2026-12-12 - LB05: InfluxDB-Neustart unter Windows
+
+- **Done:** Auch die InfluxDB-Prüfung in beiden Startskripten auf die Abfrage
+  laufender Container umgestellt. Ein fehlender Container löst unter Windows
+  PowerShell 5.1 keinen `NativeCommandError` mehr aus; fremde Dienste auf Port
+  8086 werden weiterhin erkannt. Fehlendes `INFLUXDB_TOKEN` ausschließlich in
+  der ignorierten lokalen `.env` erzeugt und Abhängigkeiten wiederhergestellt.
+- **KI:** Codex (GPT-6), Fehler mit xUnit und nativem Docker-Ersatz zuerst
+  reproduziert (drei bestehende Fälle grün, neuer InfluxDB-Fall rot), danach
+  minimale Korrektur und zusätzliche Zustands-/Portfälle.
+- **Artefact:** `scripts/run-simulation.{ps1,sh}`,
+  `tests/EnergySim.UnitTests/Scripts/RunSimulationTests.cs`, beide betroffenen
+  READMEs, `docs/{requirements,todo}.md`.
+- **Test:** Build mit 0 Warnungen und 0 Fehlern; 646 Unit- und 10 Integrationstests
+  grün, darunter neun Containerfälle. Bash-Syntaxprüfung grün. Nativer Start
+  unter Windows PowerShell 5.1 mit zunächst fehlendem InfluxDB-Container sowie
+  Stop und erneuter Start erfolgreich. Danach beide Container healthy,
+  zehn EnergySim-Prozesse, InfluxDB-Health `pass`, Bucket `sensordata` mit Token
+  erreichbar und ein Consumer an der Persistenzqueue.
+- **Comment:** Vom aktuellen `main` (`6016f90`) auf
+  `lb05/windows-influx-restart` gearbeitet. Kein Commit oder Push. Simulation
+  bleibt gestartet. Vollständiger Linux-Lauf sowie Windows-Docker-Modus und
+  Proof-Run nicht ausgeführt.
+
 ## 2026-12-12 - Windows: Simulation nach Stop erneut starten
 
 - **Done:** Fehler beim Neustart nach `run-simulation.ps1 stop` behoben.

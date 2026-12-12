@@ -123,7 +123,7 @@ if [ "$(docker ps --filter 'name=^/energysim-rabbitmq$' --filter 'status=running
   ports=${ports/5672 /} # our broker already runs: fine
   ports=${ports% 5672}
 fi
-if [ "$(docker inspect -f '{{.State.Running}}' influxdb 2> /dev/null)" != "true" ]; then
+if [ "$(docker ps --filter 'name=^/influxdb$' --filter 'status=running' --format '{{.Names}}')" != "influxdb" ]; then
   ports="$ports 8086" # InfluxDB, only checked if our container is not running
 fi
 busyPorts=""
