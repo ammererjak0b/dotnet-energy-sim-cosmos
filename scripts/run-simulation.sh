@@ -108,7 +108,7 @@ if [ "$mode" = "docker" ]; then
 else
   ports="1502 1511 1512 1513 1514 1521 1601 1602 1603 1604 1611 5200 5672"
 fi
-if [ "$(docker inspect -f '{{.State.Running}}' energysim-rabbitmq 2> /dev/null)" = "true" ]; then
+if [ "$(docker ps --filter 'name=^/energysim-rabbitmq$' --filter 'status=running' --format '{{.Names}}')" = "energysim-rabbitmq" ]; then
   ports=${ports/5672 /} # our broker already runs: fine
   ports=${ports% 5672}
 fi

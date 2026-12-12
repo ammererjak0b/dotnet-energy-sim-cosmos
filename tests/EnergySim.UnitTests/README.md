@@ -20,6 +20,12 @@ Benötigt werden das gemeinsame .NET-10-SDK und die in der Projektdatei festgele
 NuGet-Pakete. Nach dem Wiederherstellen der Pakete sollen die Tests ohne
 Internetverbindung ausführbar sein.
 
+`Scripts/RunSimulationTests.cs` prüft unter Windows PowerShell 5.1 die
+RabbitMQ-Erkennung des Startskripts: Container fehlt nach `stop`, Container ist
+gestoppt und Container läuft bereits. Ein nativer Docker-Ersatz liefert feste
+Antworten; Docker, Netzwerk und laufende Dienste werden nicht benötigt. Auf
+anderen Betriebssystemen sind diese Windows-Tests als übersprungen markiert.
+
 Aus dem Repository-Hauptverzeichnis:
 
 ```bash

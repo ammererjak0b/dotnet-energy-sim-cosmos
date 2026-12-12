@@ -17,7 +17,7 @@ Related: [[technical-documentation/index|Technical documentation]], [[user-docum
 | SYS-5 | Several instances of one device type possible (own id, own ports) | done |
 | SYS-6 | Clean shutdown on Ctrl+C, `Q` or `quit`, exit code 0 | done |
 | SYS-7 | Optional CSV history per device | done |
-| SYS-8 | Run scripts for Linux (bash) and Windows (PowerShell) with the same steps: whole simulation in own windows (native or Docker mode), headless proof run | Linux verified. Windows: `proof-run.ps1` ran in PowerShell 7 on Linux, `run-simulation.ps1` parsed and its window command checked, not run on Windows ([[evidence/lb04/scripts]]) |
+| SYS-8 | Run scripts for Linux (bash) and Windows (PowerShell) with the same steps: whole simulation in own windows (native or Docker mode), headless proof run | Linux verified. Windows: `proof-run.ps1` ran in PowerShell 7 on Linux, `run-simulation.ps1` parsed and its window command checked ([[evidence/lb04/scripts]]). 2026-12-12: broker detection tested on Windows PowerShell 5.1 with a Docker fake (missing after stop, stopped, running); full window and process lifecycle not yet verified |
 
 ## Time (TIM)
 Contract: [[contracts/time]]. Details: [[architecture/modbus-virtual-time]]

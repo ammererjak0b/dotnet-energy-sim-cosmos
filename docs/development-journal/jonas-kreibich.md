@@ -1,5 +1,26 @@
 # Entwicklungsjournal Jonas Kreibich - Aufgabe 02
 
+## 2026-12-12 - Windows: Simulation nach Stop erneut starten
+
+- **Done:** Fehler beim Neustart nach `run-simulation.ps1 stop` behoben.
+  Die Broker-Prüfung sucht jetzt nach dem laufenden Container, statt einen nach
+  `docker compose down` entfernten Container mit `docker inspect` abzufragen.
+  PowerShell- und Bash-Startskript verwenden dieselbe Abfrage. Port 5672 bleibt
+  geschützt, solange der eigene Broker nicht läuft.
+- **KI:** Codex (GPT-6), Fehlerdiagnose, xUnit-Test zuerst rot mit demselben
+  `NativeCommandError` wie unter Windows PowerShell 5.1, danach minimale Korrektur.
+- **Artefact:** `scripts/run-simulation.{ps1,sh}`,
+  `tests/EnergySim.UnitTests/Scripts/`, `README.md`,
+  `tests/EnergySim.UnitTests/README.md`, `docs/{requirements,todo}.md`.
+- **Test:** Build mit 0 Warnungen und 0 Fehlern. Alle 622 Unit-Tests grün,
+  darunter drei Broker-Zustände mit nativem Docker-Ersatz ohne Netzwerk.
+  Alle 9 Integrationstests außerhalb der Sandbox grün; zuvor dort zwei
+  Zeitüberschreitungen beim TCP-Serverstart.
+  Bash-Syntaxprüfung grün. Neue Abfrage am echten Docker-Dienst erfolgreich,
+  obwohl der Broker-Container fehlt.
+- **Comment:** Branch `lb04/windows-restart`, kein Commit oder Push.
+  Vollständiger Fenster-/Prozesslauf unter Windows und Linux bleibt offen.
+
 ## 2026-10-24 - Windkraft: Konfiguration und Validierung
 
 - **Done:** Neues Class-Library-Projekt `EnergySim.Wind` mit `WindOptions` angelegt.

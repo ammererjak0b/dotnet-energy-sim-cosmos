@@ -147,6 +147,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1 docker   #
 ```
 Needs `.env` (copy `.env.example`), Docker, .NET 10 SDK. Linux: one terminal of kitty, alacritty, ghostty, konsole, xterm.
 
+After `stop`, run the same start command again. The broker container is recreated automatically; only an already running `energysim-rabbitmq` is exempt from the port 5672 check.
+
 ## Start order
 Repository root, one terminal each. Ports below 1502 are rejected.
 

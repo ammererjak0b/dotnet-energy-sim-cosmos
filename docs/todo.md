@@ -53,7 +53,7 @@ Owners: J = Jakob, Jo = Jonas, L = Leon, all = all three (Discord call, one mach
 | Test-first | decided: no, tests are written after the code, all green before merge |
 
 ## Open for later WPs
-- Windows: someone runs `scripts/run-simulation.ps1` (native and docker) and `scripts/proof-run.ps1` once on a real Windows machine (only checked with PowerShell 7 on Linux: `proof-run.ps1` ran fully, `run-simulation.ps1` parsed and its window command checked)
+- Windows: someone runs `scripts/run-simulation.ps1` (native and docker) and `scripts/proof-run.ps1` once on a real Windows machine (only checked with PowerShell 7 on Linux: `proof-run.ps1` ran fully, `run-simulation.ps1` parsed and its window command checked). Follow-up 2026-12-12: fix restart after `stop`; broker detection regression tests run under Windows PowerShell 5.1 with a Docker fake. Full window and process lifecycle still needs a manual check.
 - Portainer: first visit by hand (admin password), once on Windows Docker Desktop
 - Team: compare the git rules in `AGENTS.md` with the Moodle guide "Git-Workflow im Team" (the agent did not have it)
 - Leon: skill `update-development-journal` only knows branch `teamarbeit`, add the `lb04/...` branches (team journal)
