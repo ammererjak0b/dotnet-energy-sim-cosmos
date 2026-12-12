@@ -152,9 +152,9 @@ Linux (bash) and Windows (PowerShell) twins, same steps. Details: [docs/user-doc
 scripts/run-simulation.sh docker            # Linux
 powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1 docker   # Windows
 ```
-Needs `.env` (copy `.env.example`), Docker, .NET 10 SDK. Linux: one terminal of kitty, alacritty, ghostty, konsole, xterm.
+Needs `.env` (copy `.env.example`, set RabbitMQ and InfluxDB credentials including `INFLUXDB_TOKEN`), Docker, .NET 10 SDK. Linux: one terminal of kitty, alacritty, ghostty, konsole, xterm.
 
-After `stop`, run the same start command again. The broker container is recreated automatically; only an already running `energysim-rabbitmq` is exempt from the port 5672 check.
+After `stop`, run the same start command again. RabbitMQ and InfluxDB containers are recreated automatically. Only an already running `energysim-rabbitmq` or `influxdb` is exempt from its port check (5672 or 8086).
 
 ## Start order
 Repository root, one terminal each. Ports below 1502 are rejected.
