@@ -20,7 +20,7 @@ Jakob's vault, `05SEMESTER/05DOTNETPROGRAMMIERUNG/05/`: assignment PDF, InfluxDB
 | Part | State |
 |---|---|
 | InfluxDB in `compose.yaml` | `influxdb:2.9.1`, `127.0.0.1:8086`, org `dotnet`, bucket `sensordata`, two volumes. Added by Leon |
-| Check 2026-12-12 | container healthy, `/health` pass, bucket `sensordata` retention infinite. `compose.yaml` indentation fixed first (the service was nested inside `wind-1`). The commit (`374fb03`) is not on `main`, `origin/lb_05_Influxdb` still has the broken indentation |
+| Check 2026-12-12 | container healthy, `/health` pass, bucket `sensordata` retention infinite. `compose.yaml` indentation fixed first (the service was nested inside `wind-1`). Fix is on `main` since PR #5 |
 | Login | `INFLUXDB_USER`, `INFLUXDB_PASSWORD` in `.env`, applied only when the volume is empty |
 | Message contract | [[contracts/messaging]] |
 | Build and tests | 0 warnings, 619 unit + 9 integration tests green |
