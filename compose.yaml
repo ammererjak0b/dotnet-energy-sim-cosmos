@@ -94,9 +94,15 @@ services:
       DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD:?set in .env}
       DOCKER_INFLUXDB_INIT_ORG: dotnet
       DOCKER_INFLUXDB_INIT_BUCKET: sensordata
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN:?set in .env} # API token of the apps, applied on an empty volume only
     volumes:
       - influxdb-data:/var/lib/influxdb2
       - influxdb-config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   portainer: # overview of all containers: http status, logs, start/stop, console. Not part of the simulation
     image: portainer/portainer-ce:2.21.5 # pinned, no latest

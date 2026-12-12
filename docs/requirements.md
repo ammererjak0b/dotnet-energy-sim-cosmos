@@ -245,7 +245,7 @@ Optional: broker connection and history of TimeSim or WeatherSim. Out of scope: 
 
 | ID | Requirement | Status |
 |---|---|---|
-| INF-1 | InfluxDB 2.x runs through Docker Compose with a persistent volume | implemented (service in `compose.yaml`, start checked 2026-12-12) |
+| INF-1 | InfluxDB 2.x runs through Docker Compose with a persistent volume | implemented (service in `compose.yaml`, API token from `.env`, healthcheck, started by `run-simulation.sh`, checked 2026-12-12; `.ps1` not run) |
 | INF-2 | Course demo run with an own API token, write and query (Flux, InfluxQL) understood | open |
 | INF-3 | Stored data selected and justified by concrete history questions | decided by the team ([[technical-documentation/lb05-discussion]]), not implemented |
 | INF-4 | Data models discussed with an AI assistant before implementing, chosen variant and reason in the interface documentation | done ([[contracts/influxdb]]) |

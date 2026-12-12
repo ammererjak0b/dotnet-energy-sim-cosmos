@@ -112,6 +112,9 @@ if [ "$(docker inspect -f '{{.State.Running}}' energysim-rabbitmq 2> /dev/null)"
   ports=${ports/5672 /} # our broker already runs: fine
   ports=${ports% 5672}
 fi
+if [ "$(docker inspect -f '{{.State.Running}}' influxdb 2> /dev/null)" != "true" ]; then
+  ports="$ports 8086" # InfluxDB, only checked if our container is not running
+fi
 busyPorts=""
 for port in $ports; do
   if portIsBusy "$port"; then busyPorts="$busyPorts $port"; fi
@@ -128,7 +131,7 @@ device() { # name type modbusPort clockPort
 }
 
 if [ "$mode" = "docker" ]; then
-  docker compose up -d --build --wait || exit 1 # master, weather, wind-1, rabbitmq, portainer
+  docker compose up -d --build --wait || exit 1 # master, weather, wind-1, rabbitmq, influxdb, portainer
   openPane telemetry viewer "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
   openPane telemetry gateway "dotnet $gatewayDll"
   openPane telemetry diagnostic "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
@@ -140,7 +143,7 @@ if [ "$mode" = "docker" ]; then
   exit 0
 fi
 
-docker compose up -d --wait rabbitmq || exit 1 # only the broker, the simulators run native
+docker compose up -d --wait rabbitmq influxdb || exit 1 # broker and database, the simulators run native
 openPane control master "dotnet $masterDll --start $startTime --speed 60"
 waitForPort 1502 15 || exit 1
 openPane control weather "dotnet $weatherDll"
@@ -160,5 +163,5 @@ openPane telemetry gateway "dotnet $gatewayDll"
 openTerminal
 echo "started in one $terminal window (tmux). control tab, master pane: P start, S step, V speed, R restart, Q quit"
 echo "diagnostic window: header | device | write limit 40 | write on|off | target | quit"
-echo "broker UI: http://localhost:15672 (login from .env)"
+echo "broker UI: http://localhost:15672, database UI: http://localhost:8086 (logins from .env)"
 echo "stop everything: scripts/run-simulation.sh stop"

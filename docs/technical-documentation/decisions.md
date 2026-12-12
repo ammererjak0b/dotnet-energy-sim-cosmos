@@ -102,5 +102,6 @@
 | Invalid JSON: log and discard | a retry would fail forever | requeue |
 | `Bad` messages: count and log, do not store | no simulation time, not needed for the history | store at an invented time |
 | Wrong `runId` for a message at the restart moment: accepted limit | small window, rare | extra synchronisation |
+| LB05 without test-first: code first, then unit tests | team decision, saves AI tokens | TDD as in the LB02 base work |
 | PV + wind versus charging is a query only | devices do not exchange power, real energy flow is outside LB05 | new control logic in the simulators |
 

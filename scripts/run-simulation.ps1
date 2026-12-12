@@ -115,6 +115,9 @@ $busy = @($ports | Where-Object { Test-PortBusy $_ })
 if ((docker inspect -f '{{.State.Running}}' energysim-rabbitmq 2>$null) -eq 'true') {
     $busy = @($busy | Where-Object { $_ -ne 5672 }) # our broker already runs: fine
 }
+if ((docker inspect -f '{{.State.Running}}' influxdb 2>$null) -ne 'true') {
+    if (Test-PortBusy 8086) { $busy += 8086 } # InfluxDB, only checked if our container is not running
+}
 if ($busy.Count -gt 0) {
     Write-Host ("ports busy: " + ($busy -join ' ') + " - old programs or containers running? try: .\scripts\run-simulation.ps1 stop")
     exit 1
@@ -127,7 +130,7 @@ function Get-DeviceCommand([string]$name, [string]$type, [int]$modbusPort, [int]
 }
 
 if ($Mode -eq 'docker') {
-    Invoke-Native 'docker compose up -d --build --wait' # master, weather, wind-1, rabbitmq, portainer
+    Invoke-Native 'docker compose up -d --build --wait' # master, weather, wind-1, rabbitmq, influxdb, portainer
     Open-Pane 'telemetry' 'viewer' "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
     Open-Pane 'telemetry' 'gateway' "dotnet $gatewayDll"
     Open-Pane 'telemetry' 'diagnostic' "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
@@ -138,7 +141,7 @@ if ($Mode -eq 'docker') {
     return
 }
 
-Invoke-Native 'docker compose up -d --wait rabbitmq' # only the broker, the simulators run native
+Invoke-Native 'docker compose up -d --wait rabbitmq influxdb' # broker and database, the simulators run native
 Open-Pane 'control' 'master' "dotnet $masterDll --start $startTime --speed 60"
 Wait-Port 1502 15
 Open-Pane 'control' 'weather' "dotnet $weatherDll"
@@ -157,5 +160,5 @@ Open-Pane 'telemetry' 'gateway' "dotnet $gatewayDll"
 
 Write-Host 'started. control tab, master pane: P start, S step, V speed, R restart, Q quit'
 Write-Host 'diagnostic window: header | device | write limit 40 | write on|off | target | quit'
-Write-Host 'broker UI: http://localhost:15672 (login from .env)'
+Write-Host 'broker UI: http://localhost:15672, database UI: http://localhost:8086 (logins from .env)'
 Write-Host 'stop everything: .\scripts\run-simulation.ps1 stop'

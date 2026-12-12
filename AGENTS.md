@@ -23,6 +23,7 @@ TDD gilt für die LB02-Basisarbeit (Core und die drei Simulatoren). Ausnahmen pe
 - Before handing work back: build and run all tests, report the result honestly
 - LB02 Integrationsphase auf Branch teamarbeit: Tests nachgezogen statt Test-first (Teamentscheidung).
 - LB03: kein Test-first, Teamentscheidung. Bestehende Tests bleiben grün.
+- LB05: kein Test-first, Teamentscheidung (Token sparen). Erst der Code, dann die Unit-Tests, sonst wie LB04.
 - LB04: kein Test-first, Teamentscheidung. Erst der Code, dann alle zugehörigen Tests schreiben, dann laufen lassen und beheben. Vor dem Merge alles grün. Unit-Tests (`tests/EnergySim.UnitTests`) ohne Netzwerk und laufenden Dienst, Tests mit echter Schnittstelle in `tests/EnergySim.IntegrationTests`. Neue Tests mit festen Erwartungen aus Anforderung, Vertrag oder Formel, nicht aus dem Lauf übernommen
 
 ## Naming
