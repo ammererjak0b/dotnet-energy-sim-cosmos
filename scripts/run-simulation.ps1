@@ -1,10 +1,11 @@
 <#
-EnergySim: start the whole simulation, every program in its own PowerShell window (Windows, PowerShell 5.1 or 7)
+EnergySim: start the whole simulation in one Windows Terminal window with tabs and panes (Windows, PowerShell 5.1 or 7)
   .\scripts\run-simulation.ps1               native: everything as dotnet processes, RabbitMQ from Docker
   .\scripts\run-simulation.ps1 pv2           native plus a second PV (same weather check)
   .\scripts\run-simulation.ps1 docker        Docker: master, weather, wind-1, RabbitMQ, Portainer as containers,
                                              gateway, viewer, diagnostic as dotnet processes
   .\scripts\run-simulation.ps1 stop          stop all EnergySim programs and the containers
+tabs: control, devices, telemetry. Without Windows Terminal (wt) every program gets its own window
 needs: dotnet 10 SDK, Docker Desktop with compose, .env (copy .env.example to .env, set RABBITMQ_PASSWORD)
 if scripts are blocked: powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1
 master window (native): P start/pause/resume, S step (paused), V speed, R restart, Q quit
@@ -56,8 +57,16 @@ function Invoke-Native([string]$command) { # stops the script when a command fai
 $shell = 'powershell'
 if (Get-Command pwsh -ErrorAction SilentlyContinue) { $shell = 'pwsh' }
 
-# one window per program, .env loaded (RabbitMQ user and password), stays open after the program ends
-function Open-Window([string]$title, [string]$command) {
+# one pane per program, .env loaded (RabbitMQ user and password), stays open after the program ends
+$useTerminal = [bool](Get-Command wt -ErrorAction SilentlyContinue)
+$openedTabs = @()
+
+function Invoke-Terminal([string[]]$arguments) { # all calls go to the same window "energysim"
+    Start-Process wt -ArgumentList (@('-w', 'energysim') + $arguments) | Out-Null
+    Start-Sleep -Milliseconds 700 # keep the order of tabs and panes
+}
+
+function Open-Pane([string]$tab, [string]$title, [string]$command) {
     $text = @"
 `$Host.UI.RawUI.WindowTitle = '$title'
 Get-Content .env | ForEach-Object { if (`$_ -match '^\s*([^#=\s]+)\s*=\s*(.*)$') { [Environment]::SetEnvironmentVariable(`$Matches[1], `$Matches[2]) } }
@@ -66,7 +75,23 @@ Write-Host ''
 Write-Host "[$title] exited with code `$LASTEXITCODE"
 "@
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($text))
-    Start-Process $shell -WorkingDirectory $root -ArgumentList '-NoExit', '-EncodedCommand', $encoded | Out-Null
+    if (-not $useTerminal) {
+        Start-Process $shell -WorkingDirectory $root -ArgumentList '-NoExit', '-EncodedCommand', $encoded | Out-Null
+        return
+    }
+
+    $program = @('--title', $title, '--suppressApplicationTitle', '-d', "`"$root`"", $shell, '-NoExit', '-EncodedCommand', $encoded)
+    $panes = @($script:openedTabs | Where-Object { $_ -eq $tab }).Count
+    $script:openedTabs += $tab
+    if ($panes -eq 0) {
+        Invoke-Terminal (@('new-tab') + $program)
+        return
+    }
+
+    $direction = '-V' # second pane: right of the first
+    if ($panes -ge 2) { $direction = '-H' } # further panes: below
+    if ($panes -eq 3) { Invoke-Terminal @('move-focus', 'left') } # fourth pane: below the first
+    Invoke-Terminal (@('split-pane', $direction) + $program)
 }
 
 if ($Mode -eq 'stop') {
@@ -87,6 +112,9 @@ if (-not (Test-Path .env)) {
 $ports = @(1502, 1511, 1512, 1513, 1514, 1521, 1601, 1602, 1603, 1604, 1611, 5200, 5672)
 if ($Mode -eq 'docker') { $ports = @(1502, 1514, 5200, 5672, 9443) } # container ports on this machine
 $busy = @($ports | Where-Object { Test-PortBusy $_ })
+if ((docker inspect -f '{{.State.Running}}' energysim-rabbitmq 2>$null) -eq 'true') {
+    $busy = @($busy | Where-Object { $_ -ne 5672 }) # our broker already runs: fine
+}
 if ($busy.Count -gt 0) {
     Write-Host ("ports busy: " + ($busy -join ' ') + " - old programs or containers running? try: .\scripts\run-simulation.ps1 stop")
     exit 1
@@ -100,9 +128,9 @@ function Get-DeviceCommand([string]$name, [string]$type, [int]$modbusPort, [int]
 
 if ($Mode -eq 'docker') {
     Invoke-Native 'docker compose up -d --build --wait' # master, weather, wind-1, rabbitmq, portainer
-    Open-Window 'viewer' "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
-    Open-Window 'gateway' "dotnet $gatewayDll"
-    Open-Window 'diagnostic' "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
+    Open-Pane 'telemetry' 'viewer' "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
+    Open-Pane 'telemetry' 'gateway' "dotnet $gatewayDll"
+    Open-Pane 'telemetry' 'diagnostic' "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
     Write-Host 'containers: docker compose ps. master commands: docker attach master (pause, resume, step, speed 600, detach with Ctrl+P Ctrl+Q)'
     Write-Host 'overview: https://localhost:9443 (Portainer), broker UI: http://localhost:15672'
     Write-Host 'the gateway reports pv-1, battery-1, charger-1 as not reachable once, they do not run in this mode'
@@ -111,23 +139,23 @@ if ($Mode -eq 'docker') {
 }
 
 Invoke-Native 'docker compose up -d --wait rabbitmq' # only the broker, the simulators run native
-Open-Window 'master' "dotnet $masterDll --start $startTime --speed 60"
+Open-Pane 'control' 'master' "dotnet $masterDll --start $startTime --speed 60"
 Wait-Port 1502 15
-Open-Window 'weather' "dotnet $weatherDll"
+Open-Pane 'control' 'weather' "dotnet $weatherDll"
 Wait-Port 5200 15
-Open-Window 'battery-1' (Get-DeviceCommand 'battery-1' 'battery' 1512 1602)
-Open-Window 'charger-1' (Get-DeviceCommand 'charger-1' 'charger' 1513 1603)
-Open-Window 'pv-1' (Get-DeviceCommand 'pv-1' 'pv' 1511 1601)
-Open-Window 'wind-1' (Get-DeviceCommand 'wind-1' 'wind' 1514 1604)
+Open-Pane 'devices' 'battery-1' (Get-DeviceCommand 'battery-1' 'battery' 1512 1602)
+Open-Pane 'devices' 'charger-1' (Get-DeviceCommand 'charger-1' 'charger' 1513 1603)
+Open-Pane 'devices' 'pv-1' (Get-DeviceCommand 'pv-1' 'pv' 1511 1601)
+Open-Pane 'devices' 'wind-1' (Get-DeviceCommand 'wind-1' 'wind' 1514 1604)
 if ($Mode -eq 'pv2') {
-    Open-Window 'pv-2' (Get-DeviceCommand 'pv-2' 'pv' 1521 1611)
+    Open-Pane 'devices' 'pv-2' (Get-DeviceCommand 'pv-2' 'pv' 1521 1611)
 }
 Start-Sleep -Seconds 3
-Open-Window 'diagnostic' "dotnet $diagnosticDll --Port 1511"
-Open-Window 'viewer' "dotnet $viewerDll"
-Open-Window 'gateway' "dotnet $gatewayDll"
+Open-Pane 'telemetry' 'diagnostic' "dotnet $diagnosticDll --Port 1511"
+Open-Pane 'telemetry' 'viewer' "dotnet $viewerDll"
+Open-Pane 'telemetry' 'gateway' "dotnet $gatewayDll"
 
-Write-Host 'started in PowerShell windows. master window: P start, S step, V speed, R restart, Q quit'
+Write-Host 'started. control tab, master pane: P start, S step, V speed, R restart, Q quit'
 Write-Host 'diagnostic window: header | device | write limit 40 | write on|off | target | quit'
 Write-Host 'broker UI: http://localhost:15672 (login from .env)'
 Write-Host 'stop everything: .\scripts\run-simulation.ps1 stop'

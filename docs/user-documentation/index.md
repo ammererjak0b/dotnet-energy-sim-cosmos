@@ -27,21 +27,21 @@ dotnet test EnergySim.sln
 Microsoft VS Code (`code`, the C# debugger does not run in VSCodium), extensions C# and C# Dev Kit, repo root opened.
 Run and Debug (Ctrl+Shift+D) -> `Simulation (master, weather, 4 devices)` -> F5, then `P` in the `Master` terminal. Single programs have own entries. `Simulation + Gateway + Viewer` also needs Docker and `.env`. Config: `.vscode/`, the wait for the weather service uses bash (Linux).
 
-## Quick start: everything in own windows
+## Quick start: everything in one window
 ```bash
 cp .env.example .env                       # once, set RABBITMQ_PASSWORD
-scripts/run-simulation.sh                  # Linux: native, every program in its own terminal window
+scripts/run-simulation.sh                  # Linux: native, one window: tabs control, devices, telemetry
 scripts/run-simulation.sh pv2              # plus a second PV
 scripts/run-simulation.sh docker           # master, weather, wind-1 as containers, rest native
 scripts/run-simulation.sh stop             # stop everything
 ```
 ```powershell
 Copy-Item .env.example .env                # once, set RABBITMQ_PASSWORD
-powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1          # Windows: native, own PowerShell windows
+powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1          # Windows: native, one Windows Terminal window
 powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1 docker   # Docker mode
 powershell -ExecutionPolicy Bypass -File .\scripts\run-simulation.ps1 stop
 ```
-Native mode: press `P` in the master window, the clock starts. Docker mode: the master starts the clock by itself. Needs .NET 10 SDK, Docker, and on Linux one of kitty, alacritty, ghostty, konsole, xterm.
+Native mode: press `P` in the master window, the clock starts. Docker mode: the master starts the clock by itself. Needs .NET 10 SDK, Docker, on Linux tmux and one of kitty, alacritty, ghostty, konsole, xterm. Switch tabs by clicking the tab name, `Ctrl+B z` zooms a pane. Closing the window keeps the programs running (`tmux attach -t energysim`).
 
 Automated headless proof run (no windows, writes logs, ends by itself):
 ```bash

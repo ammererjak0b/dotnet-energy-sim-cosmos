@@ -20,7 +20,7 @@ dotnet build EnergySim.sln
 dotnet test EnergySim.sln                                  # unit tests + integration tests
 dotnet test tests/EnergySim.UnitTests                      # unit only
 dotnet test tests/EnergySim.IntegrationTests               # integration only (real Modbus server + client), see tests/README.md
-scripts/run-simulation.sh          # Linux: the whole simulation in own terminal windows (see Scripts below)
+scripts/run-simulation.sh          # Linux: the whole simulation in one tmux window (see Scripts below)
 .\scripts\run-simulation.ps1        # Windows (PowerShell): same
 ```
 `legacy/` is reference only, not part of the build.
@@ -138,7 +138,7 @@ Linux (bash) and Windows (PowerShell) twins, same steps. Details: [docs/user-doc
 
 | Script | Does |
 |---|---|
-| `scripts/run-simulation.sh` / `.ps1` | `native` (default): master, weather, 4 devices, diagnostic, viewer, gateway in own windows + RabbitMQ from Docker. `pv2`: plus a second PV. `docker`: master, weather, wind-1, RabbitMQ, Portainer as containers, gateway, viewer, diagnostic native. `stop`: stop everything |
+| `scripts/run-simulation.sh` / `.ps1` | `native` (default): master, weather, 4 devices, diagnostic, viewer, gateway in one window with tabs and panes (Linux: tmux, Windows: Windows Terminal) + RabbitMQ from Docker. `pv2`: plus a second PV. `docker`: master, weather, wind-1, RabbitMQ, Portainer as containers, gateway, viewer, diagnostic native. `stop`: stop everything |
 | `scripts/proof-run.sh` / `.ps1` | headless automated proof run: start, speed, pause, single step, resume, restart, weather, diagnostic, controlled stop. Logs in `proof-logs/` (or the given folder) |
 
 ```bash
@@ -188,7 +188,7 @@ Repository root, one terminal each. Ports below 1502 are rejected.
    dotnet run --project src/EnergySim.Viewer
    dotnet run --project src/EnergySim.Gateway
    ```
-   Everything in own windows: `scripts/run-simulation.sh` (Linux) or `.\scripts\run-simulation.ps1` (Windows), stop with `stop`. Broker UI `http://localhost:15672`.
+   Everything in one window: `scripts/run-simulation.sh` (Linux) or `.\scripts\run-simulation.ps1` (Windows), stop with `stop`. Broker UI `http://localhost:15672`.
 
 Shutdown: Ctrl+C or `Q` / `quit`, exit code 0. Stop in reverse order. `docker compose down` for the broker.
 

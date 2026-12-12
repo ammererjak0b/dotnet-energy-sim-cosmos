@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# EnergySim: start the whole simulation, every program in its own terminal window (Linux, bash)
+# EnergySim: start the whole simulation in one terminal window with tmux tabs and panes (Linux, bash)
 #   scripts/run-simulation.sh              native: everything as dotnet processes, RabbitMQ from Docker
 #   scripts/run-simulation.sh pv2          native plus a second PV (same weather check)
 #   scripts/run-simulation.sh docker       Docker: master, weather, wind-1, RabbitMQ, Portainer as containers,
 #                                          gateway, viewer, diagnostic as dotnet processes
 #   scripts/run-simulation.sh stop         stop all EnergySim programs and the containers
-# needs: dotnet 10 SDK, docker + compose, .env (cp .env.example .env), one terminal: kitty, alacritty, ghostty, konsole or xterm
+# needs: dotnet 10 SDK, docker + compose, .env (cp .env.example .env), tmux, one terminal: kitty, alacritty, ghostty, konsole or xterm
+# tabs: control, devices, telemetry. switch: click the tab name. closing the window keeps everything running (tmux attach -t energysim)
 # master window (native): P start/pause/resume, S step (paused), V speed, R restart, Q quit
 set -u
+session=energysim # tmux session name
 
 cd "$(dirname "$0")/.." || exit 2
 config=Debug/net10.0 # build configuration
@@ -23,6 +25,8 @@ mode=${1:-native}
 
 if [ "$mode" = "stop" ]; then
   pkill -f "$programPattern" # SIGTERM = clean stop, exit code 0
+  for _ in $(seq 50); do pgrep -f "$programPattern" > /dev/null || break; sleep 0.1; done # max 5 s
+  tmux kill-session -t $session 2> /dev/null
   docker compose down
   echo "stopped"
   exit 0
@@ -60,24 +64,53 @@ if [ -z "$terminal" ]; then
   exit 1
 fi
 
-# one window per program, .env loaded (RabbitMQ user and password), stays open after the program ends
-openWindow() { # title command
-  local title=$1
-  local command="set -a; source .env; set +a; $2; code=\$?; echo; echo \"[$title] exited with code \$code\"; read -r -p 'Enter to close '"
+if ! command -v tmux > /dev/null 2>&1; then
+  echo "tmux missing: sudo pacman -S tmux"
+  exit 1
+fi
+
+# one pane per program, .env loaded (RabbitMQ user and password), stays open after the program ends
+openPane() { # tab title command
+  local tab=$1 title=$2
+  local command="set -a; source .env; set +a; $3; code=\$?; echo; echo \"[$title] exited with code \$code\"; read -r -p 'Enter to close '"
+  local pane
+  if ! tmux has-session -t $session 2> /dev/null; then
+    pane=$(tmux new-session -d -P -F '#{pane_id}' -s $session -n "$tab" -x 250 -y 60 -c "$PWD" bash -c "$command")
+    tmux set-option -t $session mouse on
+  elif ! tmux list-windows -t $session -F '#{window_name}' | grep -qx "$tab"; then
+    pane=$(tmux new-window -d -P -F '#{pane_id}' -t $session: -n "$tab" -c "$PWD" bash -c "$command")
+  else
+    pane=$(tmux split-window -d -P -F '#{pane_id}' -t "$session:$tab" -c "$PWD" bash -c "$command")
+  fi
+  tmux select-pane -t "$pane" -T "$title"
+  tmux set-option -w -t "$pane" pane-border-status top # program name above each pane
+  tmux select-layout -t "$pane" tiled > /dev/null
+}
+
+# one new terminal window showing the tmux session
+openTerminal() {
+  local attach=(env -u TMUX tmux attach -t $session) # -u TMUX: also works when started inside tmux
+  tmux select-window -t "$session:^" # first tab, whatever tmux base-index is
   case $terminal in
-    kitty) kitty --title "$title" bash -c "$command" > /dev/null 2>&1 & ;;
-    alacritty) alacritty --title "$title" -e bash -c "$command" > /dev/null 2>&1 & ;;
-    ghostty) ghostty --title="$title" -e bash -c "$command" > /dev/null 2>&1 & ;;
-    konsole) konsole -p tabtitle="$title" -e bash -c "$command" > /dev/null 2>&1 & ;;
-    xterm) xterm -T "$title" -e bash -c "$command" > /dev/null 2>&1 & ;;
+    kitty) kitty --title EnergySim "${attach[@]}" > /dev/null 2>&1 & ;;
+    alacritty) alacritty --title EnergySim -e "${attach[@]}" > /dev/null 2>&1 & ;;
+    ghostty) ghostty --title=EnergySim -e "${attach[@]}" > /dev/null 2>&1 & ;;
+    konsole) konsole -e "${attach[@]}" > /dev/null 2>&1 & ;;
+    xterm) xterm -T EnergySim -e "${attach[@]}" > /dev/null 2>&1 & ;;
   esac
 }
+
+tmux kill-session -t $session 2> /dev/null # leftover panes of an earlier run
 
 # ports that must be free before the start
 if [ "$mode" = "docker" ]; then
   ports="1502 1514 5200 5672 9443" # container ports on this machine
 else
   ports="1502 1511 1512 1513 1514 1521 1601 1602 1603 1604 1611 5200 5672"
+fi
+if [ "$(docker inspect -f '{{.State.Running}}' energysim-rabbitmq 2> /dev/null)" = "true" ]; then
+  ports=${ports/5672 /} # our broker already runs: fine
+  ports=${ports% 5672}
 fi
 busyPorts=""
 for port in $ports; do
@@ -96,9 +129,10 @@ device() { # name type modbusPort clockPort
 
 if [ "$mode" = "docker" ]; then
   docker compose up -d --build --wait || exit 1 # master, weather, wind-1, rabbitmq, portainer
-  openWindow "viewer" "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
-  openWindow "gateway" "dotnet $gatewayDll"
-  openWindow "diagnostic" "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
+  openPane telemetry viewer "dotnet $viewerDll --Rabbit:Routing 'telemetry.wind.*'"
+  openPane telemetry gateway "dotnet $gatewayDll"
+  openPane telemetry diagnostic "dotnet $diagnosticDll --Host 127.0.0.1 --Port 1514"
+  openTerminal
   echo "containers: docker compose ps. master commands: docker attach master (pause, resume, step, speed 600, quit with Ctrl+P Ctrl+Q)"
   echo "overview: https://localhost:9443 (Portainer), broker UI: http://localhost:15672"
   echo "the gateway reports pv-1, battery-1, charger-1 as not reachable once, they do not run in this mode"
@@ -107,23 +141,24 @@ if [ "$mode" = "docker" ]; then
 fi
 
 docker compose up -d --wait rabbitmq || exit 1 # only the broker, the simulators run native
-openWindow "master" "dotnet $masterDll --start $startTime --speed 60"
+openPane control master "dotnet $masterDll --start $startTime --speed 60"
 waitForPort 1502 15 || exit 1
-openWindow "weather" "dotnet $weatherDll"
+openPane control weather "dotnet $weatherDll"
 waitForPort 5200 15 || exit 1
-openWindow "battery-1" "$(device battery-1 battery 1512 1602)"
-openWindow "charger-1" "$(device charger-1 charger 1513 1603)"
-openWindow "pv-1" "$(device pv-1 pv 1511 1601)"
-openWindow "wind-1" "$(device wind-1 wind 1514 1604)"
+openPane devices battery-1 "$(device battery-1 battery 1512 1602)"
+openPane devices charger-1 "$(device charger-1 charger 1513 1603)"
+openPane devices pv-1 "$(device pv-1 pv 1511 1601)"
+openPane devices wind-1 "$(device wind-1 wind 1514 1604)"
 if [ "$mode" = "pv2" ]; then
-  openWindow "pv-2" "$(device pv-2 pv 1521 1611)"
+  openPane devices pv-2 "$(device pv-2 pv 1521 1611)"
 fi
 sleep 3
-openWindow "diagnostic" "dotnet $diagnosticDll --Port 1511"
-openWindow "viewer" "dotnet $viewerDll"
-openWindow "gateway" "dotnet $gatewayDll"
+openPane telemetry diagnostic "dotnet $diagnosticDll --Port 1511"
+openPane telemetry viewer "dotnet $viewerDll"
+openPane telemetry gateway "dotnet $gatewayDll"
 
-echo "started in $terminal windows. master window: P start, S step, V speed, R restart, Q quit"
+openTerminal
+echo "started in one $terminal window (tmux). control tab, master pane: P start, S step, V speed, R restart, Q quit"
 echo "diagnostic window: header | device | write limit 40 | write on|off | target | quit"
 echo "broker UI: http://localhost:15672 (login from .env)"
 echo "stop everything: scripts/run-simulation.sh stop"
