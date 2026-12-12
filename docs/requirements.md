@@ -247,7 +247,7 @@ Optional: broker connection and history of TimeSim or WeatherSim. Out of scope: 
 |---|---|---|
 | INF-1 | InfluxDB 2.x runs through Docker Compose with a persistent volume | implemented (service in `compose.yaml`, start checked 2026-12-12) |
 | INF-2 | Course demo run with an own API token, write and query (Flux, InfluxQL) understood | open |
-| INF-3 | Stored data selected and justified by concrete history questions | open |
+| INF-3 | Stored data selected and justified by concrete history questions | decided by the team ([[technical-documentation/lb05-discussion]]), not implemented |
 | INF-4 | Data models discussed with an AI assistant before implementing, chosen variant and reason in the interface documentation | open |
 | INF-5 | Mapping documented: bucket, measurements, tags, fields, data types, units, timestamps, retention, reason for tags vs fields | open |
 | INF-6 | Schema covers at least `DeviceId`, selected values with units, simulation time, sequence number, quality | open |

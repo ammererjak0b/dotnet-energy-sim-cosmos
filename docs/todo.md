@@ -15,6 +15,8 @@ Start here: [[technical-documentation/lb05-preparation]]. Requirements: [[requir
 
 Open decisions: list in [[technical-documentation/lb05-preparation]].
 
+After LB05 (idea, own ticket): adjustable weather in `WeatherService`, e.g. thunderstorm or snow in summer. Changes [[contracts/weather]].
+
 ---
 
 # LB04

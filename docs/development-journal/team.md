@@ -203,4 +203,19 @@ AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokumen
 - **Artefact:** `docs/evidence/lb04/`, `src/EnergySim.Viewer/ViewerRunner.cs`, `src/EnergySim.Gateway/GatewayRunner.cs`, `docs/requirements.md`, `docs/todo.md`
 - **Test:** Build 0 Warnungen, 619 Unit + 9 Integrationstests grün. Offen: jede Person startet den eigenen Container einmal selbst und pflegt das persönliche Journal, Windows-Skripte auf echtem Windows, IDE-Testlauf
 
+## 2026-12-12 - LB05 Schritt 1 und 2 (Besprechung, noch kein Code)
+
+- **Beteiligte:** Jonas, Leon, Jakob (Agent über Jakobs Rechner, Claude Sonnet 5.5)
+
+**Schritt 1: Kurs-Demo**
+- InfluxDB-Demo ausgeführt (Jakob)
+
+**Schritt 2: Welche Daten speichern**
+- Nur Nützliches, nicht jede Nachricht komplett
+- Fragen: PV-Energie pro Tag, Batterie-SoC, Gesamtleistung, Fehler/Quality, Ladeports, PV+Wind vs. Laden (nur Query)
+- Immer: Gerät, Simulationszeit, Sequence, Quality
+- Weg: Temperaturen, Sonnenstand, Rotordrehzahl, Gondelrichtung
+- Details: `docs/technical-documentation/lb05-discussion.md`
+- Offen: Schritt 3 Datenmodell, 4 Fehler/Ack, 5 App/Tests/Nachweis
+
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Journaleinträge LB04 WP1 bis WP8)
