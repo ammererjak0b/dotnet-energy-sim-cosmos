@@ -4,6 +4,7 @@
 - [[todo|To-do]]
 - [[requirements|Requirements]]
 - [[technical-documentation/lb05-preparation|LB05 preparation]]
+- [[technical-documentation/lb05-discussion|LB05 discussion]]
 
 ## Technical
 - [[technical-documentation/index|Overview]]
