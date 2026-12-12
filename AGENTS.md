@@ -121,6 +121,8 @@ double energyKwh = powerKw * step.TotalHours; // kW * h
 
 Inhalte nicht hier kopieren, nur verlinken. Einstieg: `README.md`, Doku-Vault `docs/` (in Obsidian als Vault öffnen).
 
+Nächste Aufgabe LB05 (InfluxDB): noch nichts implementiert. Vor LB05-Arbeit `docs/technical-documentation/lb05-preparation.md` lesen, offene Entscheidungen trifft das Team.
+
 ### Aufbau
 - Verteiltes System aus getrennten Prozessen, auf einem Rechner oder als Docker-Container: Master (`Time.Cli`), Wetter (`WeatherService`), 4 Geräte-Simulatoren (PV, Batterie, Ladestation, Wind) über `EnergySim.Cli`, Diagnose-Client (`Diagnostic`), Gateway (`Gateway`, Modbus -> RabbitMQ), Viewer (`Viewer`, RabbitMQ -> Konsole)
 - Projekte: `Core` (Vertrag, Uhr, Loop, CSV, Register-Map), `Weather`, `WeatherService`, `Modbus` (Uhr-Transport + Geräte-Server), `Time` (Autorität), `Time.Cli` (Master-Exe), `Terminal` (die eine UI), `Pv`, `Battery`, `Charger`, `Wind`, `Cli` (Komposition), `Diagnostic`, `Messaging` (Nachricht, Routing, RabbitMQ), `Gateway`, `Viewer`

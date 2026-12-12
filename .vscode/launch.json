@@ -1,0 +1,186 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Master",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/EnergySim.Time.Cli/bin/Debug/net10.0/EnergySim.Time.Cli.dll",
+      "args": [
+        "--start",
+        "2026-06-21T04:00:00Z",
+        "--speed",
+        "60"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Weather",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/EnergySim.WeatherService/bin/Debug/net10.0/EnergySim.WeatherService.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "pv-1",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build and wait for weather",
+      "program": "${workspaceFolder}/src/EnergySim.Cli/bin/Debug/net10.0/EnergySim.Cli.dll",
+      "args": [
+        "--device",
+        "pv",
+        "--id",
+        "pv-1",
+        "--clock",
+        "shared",
+        "--clock-port",
+        "1601",
+        "--Modbus:Port",
+        "1511"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "battery-1",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/EnergySim.Cli/bin/Debug/net10.0/EnergySim.Cli.dll",
+      "args": [
+        "--device",
+        "battery",
+        "--id",
+        "battery-1",
+        "--clock",
+        "shared",
+        "--clock-port",
+        "1602",
+        "--Modbus:Port",
+        "1512"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "charger-1",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/EnergySim.Cli/bin/Debug/net10.0/EnergySim.Cli.dll",
+      "args": [
+        "--device",
+        "charger",
+        "--id",
+        "charger-1",
+        "--clock",
+        "shared",
+        "--clock-port",
+        "1603",
+        "--Modbus:Port",
+        "1513"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "wind-1",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build and wait for weather",
+      "program": "${workspaceFolder}/src/EnergySim.Cli/bin/Debug/net10.0/EnergySim.Cli.dll",
+      "args": [
+        "--device",
+        "wind",
+        "--id",
+        "wind-1",
+        "--clock",
+        "shared",
+        "--clock-port",
+        "1604",
+        "--Modbus:Port",
+        "1514"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Diagnostic",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/EnergySim.Diagnostic/bin/Debug/net10.0/EnergySim.Diagnostic.dll",
+      "args": [
+        "--Port",
+        "1511"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false
+    },
+    {
+      "name": "Gateway",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build and start RabbitMQ",
+      "program": "${workspaceFolder}/src/EnergySim.Gateway/bin/Debug/net10.0/EnergySim.Gateway.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Viewer",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build and start RabbitMQ",
+      "program": "${workspaceFolder}/src/EnergySim.Viewer/bin/Debug/net10.0/EnergySim.Viewer.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "stopAtEntry": false,
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Simulation (master, weather, 4 devices)",
+      "configurations": [
+        "Master",
+        "Weather",
+        "pv-1",
+        "battery-1",
+        "charger-1",
+        "wind-1"
+      ],
+      "stopAll": true
+    },
+    {
+      "name": "Simulation + Gateway + Viewer (needs Docker)",
+      "configurations": [
+        "Master",
+        "Weather",
+        "pv-1",
+        "battery-1",
+        "charger-1",
+        "wind-1",
+        "Gateway",
+        "Viewer"
+      ],
+      "stopAll": true
+    }
+  ]
+}
