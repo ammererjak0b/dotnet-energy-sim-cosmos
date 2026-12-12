@@ -238,6 +238,6 @@ AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokumen
 - Setup: API-Token aus `.env`, Healthcheck, InfluxDB im Run-Skript
 - Run-ID vom Master über Gateway in jede Nachricht, live geprüft inkl. Restart
 - Persistence-App: eigene Queue, Ack nach Speichern, Retry 20 s. Live-Test Normalfall und InfluxDB-Ausfall ok
-- Build 0 Warnungen, 630 Unit + 9 Integrationstests grün. Offen: Windows-Skript, Nachweise
+- Build 0 Warnungen, 637 Unit + 10 Integrationstests grün. Offen: Windows-Skript, Nachweise
 
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Journaleinträge LB04 WP1 bis WP8)

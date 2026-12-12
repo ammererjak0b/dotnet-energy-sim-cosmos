@@ -10,7 +10,7 @@ Start here: [[technical-documentation/lb05-preparation]]. Requirements: [[requir
 | LB05-2b | Run id: master defines it, gateway asks and adds it to the message, contracts updated (code done, team check open) | open | INF-9 |
 | LB05-3 | Persistence app: consumer with ack, InfluxDB writer, error handling (code done, normal path and database outage checked) | open | INF-10 to INF-14 |
 | LB05-4 | Config and token, compose healthcheck, run and proof scripts | open | INF-1, INF-12 |
-| LB05-5 | Tests | open | INF-18 |
+| LB05-5 | Tests (done: mapping, retry, rejected point, settings, run id at restart; ack with a real broker only checked live) | open | INF-18 |
 | LB05-6 | Evidence runs | open | INF-15 to INF-18 |
 | LB05-7 | READMEs, user docs, journals, submission | all | INF-19 to INF-21 |
 

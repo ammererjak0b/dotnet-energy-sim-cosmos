@@ -60,6 +60,33 @@ public sealed class GatewaySettingsTests : IDisposable
     }
 
     [Fact]
+    public void Load_NoMasterSection_UsesLocalMaster()
+    {
+        // Act
+        GatewaySettings settings = load(createValidValues());
+
+        // Assert
+        Assert.Equal("127.0.0.1", settings.MasterHost);
+        Assert.Equal(1502, settings.MasterPort);
+    }
+
+    [Fact]
+    public void Load_MasterFromConfiguration_IsUsed()
+    {
+        // Arrange
+        Dictionary<string, string?> values = createValidValues();
+        values["Master:Host"] = "master";
+        values["Master:Port"] = "1600";
+
+        // Act
+        GatewaySettings settings = load(values);
+
+        // Assert
+        Assert.Equal("master", settings.MasterHost);
+        Assert.Equal(1600, settings.MasterPort);
+    }
+
+    [Fact]
     public void Load_PollIntervalAndUnitFromConfiguration_AreUsed()
     {
         // Arrange

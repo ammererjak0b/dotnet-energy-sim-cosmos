@@ -1,6 +1,9 @@
+using System.Runtime.CompilerServices;
 using EnergySim.Messaging;
 using EnergySim.Persistence;
+using InfluxDB.Client.Core.Exceptions;
 using InfluxDB.Client.Writes;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace EnergySim.UnitTests;
@@ -111,5 +114,65 @@ public sealed class PersistenceTests
         // Assert
         Assert.Equal(0, calls);
         Assert.Equal(1, store.SkippedCount);
+    }
+
+    [Fact]
+    public async Task storeAsync_DatabaseRejectsPoint_DropsItWithoutRetry()
+    {
+        // Arrange
+        int calls = 0;
+        Exception rejected = (BadRequestException)RuntimeHelpers.GetUninitializedObject(typeof(BadRequestException)); // no public constructor needed
+        TelemetryStore store = new TelemetryStore(delegate (PointData point, CancellationToken token)
+        {
+            calls++;
+            throw rejected;
+        }, TimeSpan.Zero, NullLogger.Instance);
+
+        // Act
+        await store.storeAsync(createMessage(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(1, calls);
+        Assert.Equal(1, store.SkippedCount);
+        Assert.Equal(0, store.StoredCount);
+    }
+
+    private static Dictionary<string, string?> createInfluxValues()
+    {
+        Dictionary<string, string?> values = new Dictionary<string, string?>();
+        values["Influx:Url"] = "http://localhost:8086";
+        values["Influx:Org"] = "dotnet";
+        values["Influx:Bucket"] = "sensordata";
+        values["INFLUXDB_TOKEN"] = "test-token";
+        return values;
+    }
+
+    [Fact]
+    public void load_AllValues_ReturnsOptions()
+    {
+        // Arrange
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(createInfluxValues()).Build();
+
+        // Act
+        InfluxOptions options = InfluxOptions.load(configuration);
+
+        // Assert
+        Assert.Equal("sensordata", options.Bucket);
+        Assert.Equal("test-token", options.Token);
+    }
+
+    [Theory]
+    [InlineData("INFLUXDB_TOKEN")]
+    [InlineData("Influx:Url")]
+    [InlineData("Influx:Bucket")]
+    public void load_MissingValue_Throws(string key)
+    {
+        // Arrange
+        Dictionary<string, string?> values = createInfluxValues();
+        values.Remove(key);
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+
+        // Act, Assert
+        Assert.Throws<InvalidOperationException>(delegate () { InfluxOptions.load(configuration); });
     }
 }

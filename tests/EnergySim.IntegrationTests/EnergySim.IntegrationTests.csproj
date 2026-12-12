@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\EnergySim.Pv\EnergySim.Pv.csproj" />
     <ProjectReference Include="..\..\src\EnergySim.Messaging\EnergySim.Messaging.csproj" />
     <ProjectReference Include="..\..\src\EnergySim.Gateway\EnergySim.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\EnergySim.Time\EnergySim.Time.csproj" />
   </ItemGroup>
 
 </Project>
