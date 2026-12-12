@@ -87,6 +87,9 @@ Optionale Tags bei Relevanz:
 this is a test example, where two pv sims run with the same wheater sim instance.
 
 ## 31/10/26
-
 - **Done:** merged changes from leon and jonas, and made some small implementations of the changes
 - **KI:** Claude Sonnet 5.5: helped with merging commands on git and implementing the changes to the other simulators
+
+# 18/11/26
+- **Done** Overworked Documentation Structure of the application. 
+- **KI** used to setup the techical structure of the documentation and the style.
