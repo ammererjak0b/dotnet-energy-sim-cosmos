@@ -1,0 +1,21 @@
+name: ci
+on: [pull_request]
+jobs:
+  arch: # team Linux is CachyOS (Arch based), GitHub has no Arch runner
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm git dotnet-sdk aspnet-runtime
+      - uses: actions/checkout@v4
+      - run: dotnet build EnergySim.sln -warnaserror
+      - run: dotnet test EnergySim.sln --no-build
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build EnergySim.sln -warnaserror
+      - run: dotnet test EnergySim.sln --no-build
