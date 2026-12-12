@@ -17,6 +17,7 @@
 - [[rabbitmq|RabbitMQ]]
 
 ## Contracts
+- [[contracts/influxdb|InfluxDB]]
 - [[contracts/messaging|Messaging]]
 - [[contracts/modbus-registers|Modbus registers]]
 - [[contracts/time|Time]]
@@ -26,6 +27,7 @@
 - [[user-documentation/index|Overview]]
 - [[user-documentation/operation|Operation]]
 - [[user-documentation/docker|Docker]]
+- [[user-documentation/history|Device history]]
 - [[user-documentation/presentation|Presentation]]
 - [[user-documentation/troubleshooting|Troubleshooting]]
 

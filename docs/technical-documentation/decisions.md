@@ -86,3 +86,21 @@
 | Evidence for LB04 is console logs of a scripted run, no screenshots | the task allows short console logs, they can be diffed and stay in the repo |
 | Gateway, viewer, diagnostic stay native | decided earlier: no gateway container |
 | Each WP is a ticket: work, check by the user, then commit and push | traceable merges, nothing lands unchecked |
+
+## LB05 (2026-12-12, team decision, not implemented yet)
+| Decision | Reason | Rejected |
+|---|---|---|
+| Store only useful values, chosen by 6 history questions ([[technical-documentation/lb05-discussion]]) | every stored value answers a question or explains a power value | every value of every message |
+| One measurement per device type, one field per value ([[contracts/influxdb]]) | one message = one point, state and quality next to the values, the value list is fixed | one generic measurement with `name` and `unit` tags: new values need no code, but one point per value and awkward state/quality |
+| Unit in the field name | unit stays visible in every query | unit as tag |
+| Keep all runs, tags `runId` and `runName` | simulation time repeats, without a run tag a later run overwrites points | no run id: old and new points get mixed |
+| Master defines the run: new one on start and restart, automatic name, optional `--run-name` | the master owns start and restart of the clock | persistence app names the run: its own restart splits a run |
+| Gateway asks the master and puts the run id into the message | stamped when the device is read, few programs change | through the devices (time protocol, register map, all device servers change); app asks the master (late messages get the wrong run) |
+| Ack only after InfluxDB saved the message | nothing is lost when a write fails | auto-ack on receive |
+| InfluxDB down: keep the message, retry every 20 s | no gaps in the history, the simulation can wait | drop and log; retry every few seconds |
+| Own durable queue for the persistence app | messages wait while the app is down | exclusive auto-delete queue like the viewer |
+| Invalid JSON: log and discard | a retry would fail forever | requeue |
+| `Bad` messages: count and log, do not store | no simulation time, not needed for the history | store at an invented time |
+| Wrong `runId` for a message at the restart moment: accepted limit | small window, rare | extra synchronisation |
+| PV + wind versus charging is a query only | devices do not exchange power, real energy flow is outside LB05 | new control logic in the simulators |
+

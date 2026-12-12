@@ -1,7 +1,7 @@
 # LB05 discussion, 2026-12-12
 
 Condensed record of the LB05 discussion of the team (Jakob, Jonas, Leon), not verbatim. Jakob operated the agent, Claude Code (Claude Sonnet 5.5).
-**Decided so far: which data to store (step 2).** No implementation yet.
+**Decided so far: which data to store (step 2), data model and runs (step 3), error handling (step 4).** No implementation yet.
 
 ## Discussion
 | Team asked | Claude answered |
@@ -24,8 +24,8 @@ Plan: go through LB05 together, decide before implementing.
 
 1. Course demo run by Jakob: done
 2. Which data to store, justified by history questions: done
-3. Data model incl. repeated runs: open
-4. Error handling and ack: open
+3. Data model incl. repeated runs: done, see [[contracts/influxdb]] and [[technical-documentation/decisions]]
+4. Error handling and ack: done, see [[contracts/influxdb]] (Errors)
 5. App, tests, evidence: open
 
 ### Data to store (decided by the team: Jakob, Jonas, Leon)
@@ -43,13 +43,13 @@ Rule: InfluxDB stores only useful values, not every value of a message. All time
 - Always stored: device id and type, simulation time, sequence number, quality
 - To explain production: PV `Irradiance`, wind `WindSpeed` and `Energy`
 - Not stored: `ModuleTemperature`, `CellTemperature`, `SunElevation`, `RotorSpeed`, `NacelleDirection`
-- Limit for Q4: `Bad` messages have no simulation time, handling is part of step 4
+- Limit for Q4: `Bad` messages have no simulation time, they are counted, not stored (step 4)
 
 ### Test of the data shapes
 Method: write sample points by hand into a temporary bucket `schematest`, run questions as Flux queries, write the same point twice and with another value, delete the bucket.
 - Shape A: measurement per device type, one field per value
 - Shape B: one measurement `telemetry`, tags `name` and `unit`, field `value`
-- Both written and queried once, no choice made
+- Both written and queried once, team chose shape A
 
 ## To discuss
 Open decisions: list in [[technical-documentation/lb05-preparation\|preparation note]].

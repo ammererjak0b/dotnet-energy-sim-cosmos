@@ -216,6 +216,22 @@ AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokumen
 - Immer: Gerät, Simulationszeit, Sequence, Quality
 - Weg: Temperaturen, Sonnenstand, Rotordrehzahl, Gondelrichtung
 - Details: `docs/technical-documentation/lb05-discussion.md`
-- Offen: Schritt 3 Datenmodell, 4 Fehler/Ack, 5 App/Tests/Nachweis
+- Offen: Schritt 5 App/Tests/Nachweis
+
+**Schritt 3: Datenmodell und Läufe**
+- Ein Measurement pro Gerätetyp, ein Feld pro Wert, Einheit im Feldnamen
+- Alle Läufe behalten: Tags `runId` (mit Zeitstempel) und `runName`
+- Neuer Lauf bei Master-Start und Restart, Name automatisch oder `--run-name`
+- Gateway fragt Master, Run-ID kommt in die Nachricht
+- Details: `docs/contracts/influxdb.md`, `decisions.md`
+
+**Schritt 4: Fehlerfälle**
+- Ack erst nach dem Speichern in InfluxDB
+- InfluxDB weg: Nachricht behalten, alle 20 s neu versuchen
+- Eigene durable Queue, Nachrichten warten auf die App
+- Ungültiges JSON: loggen und verwerfen, keine Schleife
+- `Bad`: nur zählen und loggen, nicht speichern
+
+"We made decisions based on each step in the Angabe and now we let the AI develop everything step by step."
 
 AI-USAGE: Sonnet 5.5: half bei der Formatierung/Struktur dieses Markdown-Dokuments (Journaleinträge LB04 WP1 bis WP8)

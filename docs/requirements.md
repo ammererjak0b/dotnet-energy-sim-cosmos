@@ -248,17 +248,17 @@ Optional: broker connection and history of TimeSim or WeatherSim. Out of scope: 
 | INF-1 | InfluxDB 2.x runs through Docker Compose with a persistent volume | implemented (service in `compose.yaml`, start checked 2026-12-12) |
 | INF-2 | Course demo run with an own API token, write and query (Flux, InfluxQL) understood | open |
 | INF-3 | Stored data selected and justified by concrete history questions | decided by the team ([[technical-documentation/lb05-discussion]]), not implemented |
-| INF-4 | Data models discussed with an AI assistant before implementing, chosen variant and reason in the interface documentation | open |
-| INF-5 | Mapping documented: bucket, measurements, tags, fields, data types, units, timestamps, retention, reason for tags vs fields | open |
+| INF-4 | Data models discussed with an AI assistant before implementing, chosen variant and reason in the interface documentation | done ([[contracts/influxdb]]) |
+| INF-5 | Mapping documented: bucket, measurements, tags, fields, data types, units, timestamps, retention, reason for tags vs fields | partly documented ([[contracts/influxdb]]), types, precision, retention open |
 | INF-6 | Schema covers at least `DeviceId`, selected values with units, simulation time, sequence number, quality | open |
 | INF-7 | Point timestamp = published simulation time, UTC format and write precision documented | open |
-| INF-8 | Documented: what happens on redelivery of a message, how query range and retention fit the virtual time | open |
-| INF-9 | Repeated runs: decided before implementing whether earlier runs are kept, evaluation stays unambiguous | open |
+| INF-8 | Documented: what happens on redelivery of a message, how query range and retention fit the virtual time | partly decided: redelivery ([[contracts/influxdb]]), query range and retention open |
+| INF-9 | Repeated runs: decided before implementing whether earlier runs are kept, evaluation stays unambiguous | decided ([[contracts/influxdb]]), not implemented |
 | INF-10 | Persistence app (.NET 10) stores the telemetry of all mandatory simulators (PV, battery, charger, wind) | open |
 | INF-11 | Viewer keeps receiving independently of the persistence app | open |
 | INF-12 | App starts on its own, start order, broker and database config, clean shutdown documented | open |
-| INF-13 | Invalid messages and failed database writes are detected and reported | open |
-| INF-14 | Ack only after a successful write (if the receive model supports it), repeat and loss behaviour described | open |
+| INF-13 | Invalid messages and failed database writes are detected and reported | decided ([[contracts/influxdb]]), not implemented |
+| INF-14 | Ack only after a successful write (if the receive model supports it), repeat and loss behaviour described | decided ([[contracts/influxdb]]), not implemented |
 | INF-15 | Evidence: query shows data from every mandatory simulator | open |
 | INF-16 | Evidence: one real RabbitMQ message traced to the stored point (device id, value, unit, simulation time), query and proof in the repo | open |
 | INF-17 | Evidence: same point after restart of the database container with the same volume | open |
